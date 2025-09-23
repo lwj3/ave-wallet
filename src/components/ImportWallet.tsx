@@ -3,6 +3,7 @@ import { useWalletStore } from '../store/walletStore';
 import { WalletService } from '../services/walletService';
 import { Input } from './ui/input';
 import { Button } from './ui/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from './ui/card';
 
 interface ImportWalletProps {
   onBack?: () => void;
@@ -58,99 +59,108 @@ export function ImportWallet({ onBack, onSuccess }: ImportWalletProps) {
 
   return (
     <div className="w-full h-full bg-white p-6 font-sans overflow-auto">
-      {/* 头部 */}
-      <div className="flex items-center mb-8">
-        <Button
-          onClick={onBack}
-          className="btn-icon text-gray-600 hover:text-gray-800 text-2xl"
-          variant="ghost"
-          size="icon"
-        >
-          ←
-        </Button>
-        <h2 className="text-xl font-bold ml-4 text-gray-800">
-          导入钱包
-        </h2>
-      </div>
-
-      {/* 助记词输入 */}
-      <div className="mb-6">
-        <label className="block text-sm font-semibold text-gray-700 mb-2 flex items-center">
-          <span className="mr-2">🔑</span>
-          助记词
-        </label>
-        <textarea
-          value={mnemonic}
-          onChange={(e) => setMnemonic(e.target.value)}
-          placeholder="请输入12或24个助记词，用空格分隔"
-          rows={4}
-          className="input-primary resize-none font-mono text-sm w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all duration-200 outline-none"
-        />
-        <div className="flex justify-between items-center mt-2">
-          <div className="text-xs text-gray-500">
-            当前输入: {mnemonic.trim().split(/\s+/).filter(word => word.length > 0).length} 个单词
-          </div>
-          <div className="text-xs text-blue-600">
-            支持 12/24 词助记词
-          </div>
-        </div>
-      </div>
-
-      {/* 密码设置 */}
-      <div className="mb-6">
-        <label className="block text-sm font-semibold text-gray-700 mb-2 flex items-center">
-          <span className="mr-2">🔐</span>
-          设置新密码
-        </label>
-        <Input
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder="请输入密码（至少8位）"
-          className="input-primary mb-4"
-        />
-        <label className="block text-sm font-semibold text-gray-700 mb-2">
-          确认密码
-        </label>
-        <Input
-          type="password"
-          value={confirmPassword}
-          onChange={(e) => setConfirmPassword(e.target.value)}
-          placeholder="请再次输入密码"
-          className="input-primary"
-        />
-      </div>
-
-      {/* 错误信息 */}
-      {error && (
-        <div className="bg-red-50 border border-red-200 rounded-xl p-4 mb-6 text-red-600 text-sm fade-in">
+      <Card className="w-full max-w-md mx-auto shadow-lg">
+        <CardHeader>
           <div className="flex items-center">
-            <span className="mr-2">⚠️</span>
-            {error}
+            <Button
+              onClick={onBack}
+              variant="ghost"
+              size="icon"
+              className="mr-2"
+            >
+              ←
+            </Button>
+            <CardTitle className="text-xl font-bold text-gray-800">
+              导入钱包
+            </CardTitle>
           </div>
-        </div>
-      )}
+          <CardDescription>
+            请输入您的助记词和新密码来导入现有钱包
+          </CardDescription>
+        </CardHeader>
+        
+        <CardContent className="space-y-6">
+          {/* 助记词输入 */}
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2 flex items-center">
+                <span className="mr-2">🔑</span>
+                助记词
+              </label>
+              <textarea
+                value={mnemonic}
+                onChange={(e) => setMnemonic(e.target.value)}
+                placeholder="请输入12或24个助记词，用空格分隔"
+                rows={4}
+                className="w-full px-3 py-2 text-sm border border-input bg-background rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-none"
+              />
+              <div className="flex justify-between items-center mt-2">
+                <div className="text-xs text-gray-500">
+                  当前输入: {mnemonic.trim().split(/\s+/).filter(word => word.length > 0).length} 个单词
+                </div>
+                <div className="text-xs text-blue-600">
+                  支持 12/24 词助记词
+                </div>
+              </div>
+            </div>
+          </div>
 
-      {/* 导入按钮 */}
-      <Button
-        onClick={handleImportWallet}
-        disabled={isLoading || !mnemonic.trim() || !password || !confirmPassword}
-        className={`w-full py-4 text-base font-semibold border-none rounded-xl cursor-pointer transition-all duration-200 ${
-          isLoading || !mnemonic.trim() || !password || !confirmPassword
-            ? 'bg-gray-400 cursor-not-allowed text-white'
-            : 'btn-primary'
-        }`}
-        variant={isLoading || !mnemonic.trim() || !password || !confirmPassword ? "secondary" : "default"}
-      >
-        {isLoading ? (
-          <div className="flex items-center justify-center">
-            <div className="shimmer w-4 h-4 rounded mr-2"></div>
-            导入中...
+          {/* 密码设置 */}
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2 flex items-center">
+                <span className="mr-2">🔐</span>
+                设置新密码
+              </label>
+              <Input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="请输入密码（至少8位）"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">
+                确认密码
+              </label>
+              <Input
+                type="password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="请再次输入密码"
+              />
+            </div>
           </div>
-        ) : (
-          '导入钱包'
-        )}
-      </Button>
+
+          {/* 错误信息 */}
+          {error && (
+            <div className="bg-red-50 border border-red-200 rounded-xl p-4 text-red-600 text-sm" style={{ borderRadius: '0.75rem' }}>
+              <div className="flex items-center">
+                <span className="mr-2">⚠️</span>
+                {error}
+              </div>
+            </div>
+          )}
+        </CardContent>
+        
+        <CardFooter>
+          <Button
+            onClick={handleImportWallet}
+            disabled={isLoading || !mnemonic.trim() || !password || !confirmPassword}
+            className="w-full py-6 text-base font-semibold rounded-xl"
+            variant={isLoading || !mnemonic.trim() || !password || !confirmPassword ? "secondary" : "default"}
+          >
+            {isLoading ? (
+              <div className="flex items-center justify-center">
+                <div className="shimmer w-4 h-4 rounded mr-2"></div>
+                导入中...
+              </div>
+            ) : (
+              '导入钱包'
+            )}
+          </Button>
+        </CardFooter>
+      </Card>
     </div>
   );
 }

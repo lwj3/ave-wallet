@@ -107,9 +107,11 @@ class WalletStore {
       console.log('保存结果:', saved);
       
       if (saved) {
+        // 注意：创建钱包后不自动解锁，而是让用户确认助记词后再手动解锁
+        // this.setState({ isUnlocked: true, wallet });
         this.setState({ 
-          isUnlocked: true, 
-          wallet 
+          isUnlocked: false, // 创建后保持锁定状态
+          wallet: null // 不保存钱包实例到内存中
         });
         console.log('钱包创建并保存成功');
         return { success: true, mnemonic };

@@ -38,12 +38,19 @@ function PopupApp() {
   useEffect(() => {
     // 检查是否有钱包数据
     const hasWalletData = !!wallet;
+    console.log('视图切换检查 - 当前视图:', currentView);
+    console.log('视图切换检查 - isUnlocked:', isUnlocked);
+    console.log('视图切换检查 - wallet:', wallet);
+    console.log('视图切换检查 - hasWalletData:', hasWalletData);
     
     if (hasWalletData && !isUnlocked) {
+      console.log('切换到解锁视图');
       setCurrentView('unlock');
     } else if (hasWalletData && isUnlocked) {
+      console.log('切换到仪表板视图');
       setCurrentView('dashboard');
     } else {
+      console.log('切换到欢迎视图');
       setCurrentView('welcome');
     }
   }, [wallet, isUnlocked]); // 依赖 wallet 和 isUnlocked 状态
@@ -58,7 +65,17 @@ function PopupApp() {
         return (
           <CreateWallet
             onBack={() => setCurrentView('welcome')}
-            onSuccess={() => setCurrentView('dashboard')}
+            onSuccess={(mnemonic) => {
+              // 创建钱包成功后，不直接跳转到仪表板
+              // 而是让用户先确认助记词
+              console.log('钱包创建成功，助记词:', mnemonic);
+            }}
+            onWalletCreated={() => {
+              // 钱包创建完成并确认助记词后，跳转到解锁页面
+              console.log('钱包创建完成，跳转到解锁页面');
+              // 重新初始化钱包状态以显示解锁界面
+              initializeWallet();
+            }}
           />
         );
         
@@ -74,6 +91,9 @@ function PopupApp() {
         return (
           <UnlockScreen
             onForgotPassword={() => setCurrentView('welcome')}
+            onUnlockSuccess={() => {
+              console.log('收到解锁成功回调');
+            }}
           />
         );
         
