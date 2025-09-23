@@ -128,8 +128,8 @@ function PopupApp() {
               console.log('钱包创建成功，助记词:', mnemonic);
             }}
             onWalletCreated={() => {
-              console.log('钱包创建完成，跳转到dashboard页面');
-              setCurrentView('dashboard');
+              console.log('钱包创建完成，跳转到解锁页面');
+              setCurrentView('unlock');
             }}
           />
         );
@@ -197,7 +197,7 @@ function PopupApp() {
         </div>
       )}
       
-      <div className="w-full h-full">
+      <div className="w-full h-full overflow-auto">
         {renderCurrentView()}
       </div>
     </div>

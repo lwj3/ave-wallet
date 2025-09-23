@@ -46,12 +46,14 @@ export function UnlockScreen({ onForgotPassword, onUnlockSuccess }: UnlockScreen
         console.log('解锁成功，等待状态更新');
       } else {
         setError(result.error || '密码错误');
+        // 解锁失败，重置loading状态
+        setIsLoading(false);
       }
     } catch (err) {
       console.error('解锁钱包时发生错误:', err);
       setError('解锁钱包时发生错误');
-    } finally {
-      // 不要在这里重置 isLoading，而是让 useEffect 处理
+      // 解锁出错，重置loading状态
+      setIsLoading(false);
     }
   };
 
