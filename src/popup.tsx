@@ -87,7 +87,7 @@ function PopupApp() {
   };
 
   return (
-    <div className="w-[375px] h-[600px] mx-auto overflow-hidden bg-white rounded-xl shadow-2xl border border-gray-100 font-sans">
+    <div className="wallet-container w-[375px] h-[600px] mx-auto overflow-hidden bg-white rounded-xl shadow-2xl border border-gray-100 font-sans">
       {/* 调试模式切换按钮 */}
       {isDebugMode && currentView !== 'debug' && (
         <div className="absolute top-2 right-2 z-50">

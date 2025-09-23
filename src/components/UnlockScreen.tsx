@@ -25,6 +25,7 @@ export function UnlockScreen({ onForgotPassword }: UnlockScreenProps) {
       const result = await unlockWallet(password);
       if (result.success) {
         // 解锁成功，钱包状态会自动更新
+        console.log('解锁成功');
       } else {
         setError(result.error || '密码错误');
       }
