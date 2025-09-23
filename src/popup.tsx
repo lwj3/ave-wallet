@@ -12,9 +12,8 @@ import { Button } from './components/ui/button';
 type ViewType = 'welcome' | 'create' | 'import' | 'unlock' | 'dashboard' | 'debug';
 
 function PopupApp() {
-  const { isUnlocked, wallet, initializeWallet } = useWalletStore();
+  const { isUnlocked, wallet, initializeWallet, settings, applyTheme } = useWalletStore();
   const [currentView, setCurrentView] = useState<ViewType>('welcome');
-  const [hasWallet, setHasWallet] = useState(false);
   const [isDebugMode, setIsDebugMode] = useState(false);
 
   // 检查是否在开发环境中启用调试模式
@@ -24,24 +23,30 @@ function PopupApp() {
     setIsDebugMode(debug);
   }, []);
 
+  // 初始化钱包和应用主题
   useEffect(() => {
     const init = async () => {
       await initializeWallet();
-      // 检查是否有钱包数据
-      const hasWalletData = !!wallet;
-      setHasWallet(hasWalletData);
-      
-      if (hasWalletData && !isUnlocked) {
-        setCurrentView('unlock');
-      } else if (hasWalletData && isUnlocked) {
-        setCurrentView('dashboard');
-      } else {
-        setCurrentView('welcome');
-      }
+      // 应用保存的主题设置
+      applyTheme(settings.theme);
     };
     
     init();
-  }, [wallet, isUnlocked]);
+  }, [initializeWallet, settings.theme, applyTheme]);
+
+  // 根据钱包状态和解锁状态切换视图
+  useEffect(() => {
+    // 检查是否有钱包数据
+    const hasWalletData = !!wallet;
+    
+    if (hasWalletData && !isUnlocked) {
+      setCurrentView('unlock');
+    } else if (hasWalletData && isUnlocked) {
+      setCurrentView('dashboard');
+    } else {
+      setCurrentView('welcome');
+    }
+  }, [wallet, isUnlocked]); // 依赖 wallet 和 isUnlocked 状态
 
   // 根据当前视图显示不同的组件
   const renderCurrentView = () => {

@@ -63,6 +63,7 @@ export interface WalletState {
     showTestnets: boolean;
     autoLock: boolean;
     autoLockTime: number; // 分钟
+    theme: 'light' | 'dark' | 'system'; // 添加主题设置
   };
 }
 
@@ -76,5 +77,6 @@ export interface StorageData {
     showTestnets?: boolean;
     autoLock?: boolean;
     autoLockTime?: number;
+    theme?: 'light' | 'dark' | 'system'; // 添加主题设置
   };
 }

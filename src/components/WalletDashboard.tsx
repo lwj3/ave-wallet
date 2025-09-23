@@ -1,12 +1,19 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useWalletStore } from '../store/walletStore';
 import { NetworkIndicator } from './NetworkSelector';
 import { Button } from './ui/button';
+import { Settings } from './Settings';
 
 export function WalletDashboard() {
-  const { wallet, lockWallet, addAccount, switchAccount } = useWalletStore();
+  const { wallet, lockWallet, addAccount, switchAccount, settings, applyTheme } = useWalletStore();
   const [showAccountMenu, setShowAccountMenu] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
+
+  // 应用主题
+  useEffect(() => {
+    applyTheme(settings.theme);
+  }, [settings.theme, applyTheme]);
 
   if (!wallet) return null;
 
@@ -91,15 +98,28 @@ export function WalletDashboard() {
           )}
         </div>
         
-        {/* 锁定按钮 */}
-        <Button
-          onClick={lockWallet}
-          className="btn-icon text-gray-600 hover:text-gray-800 text-lg"
-          variant="ghost"
-          size="icon"
-        >
-          🔒
-        </Button>
+        {/* 右侧按钮组 */}
+        <div className="flex items-center space-x-2">
+          {/* 设置按钮 */}
+          <Button
+            onClick={() => setShowSettings(true)}
+            className="btn-icon text-gray-600 hover:text-gray-800 text-lg"
+            variant="ghost"
+            size="icon"
+          >
+            ⚙️
+          </Button>
+          
+          {/* 锁定按钮 */}
+          <Button
+            onClick={lockWallet}
+            className="btn-icon text-gray-600 hover:text-gray-800 text-lg"
+            variant="ghost"
+            size="icon"
+          >
+            🔒
+          </Button>
+        </div>
       </div>
 
       {/* 主要内容区域 */}
@@ -157,6 +177,28 @@ export function WalletDashboard() {
           </div>
         </div>
       </div>
+
+      {/* 设置面板 */}
+      {showSettings && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+          <div className="w-full h-full bg-white overflow-auto">
+            <div className="p-4">
+              <div className="flex justify-between items-center mb-6">
+                <h2 className="text-xl font-bold">设置</h2>
+                <Button
+                  onClick={() => setShowSettings(false)}
+                  className="btn-icon text-gray-500 hover:text-gray-700"
+                  variant="ghost"
+                  size="icon"
+                >
+                  ✕
+                </Button>
+              </div>
+              <Settings />
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* 点击外部关闭菜单 */}
       {showAccountMenu && (

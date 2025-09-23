@@ -26,7 +26,8 @@ class WalletStore {
       language: 'zh-CN',
       showTestnets: false,
       autoLock: true,
-      autoLockTime: 5
+      autoLockTime: 5,
+      theme: 'light' // 默认主题为浅色
     }
   };
 
@@ -55,6 +56,11 @@ class WalletStore {
   private setState(newState: Partial<WalletState>) {
     this.state = { ...this.state, ...newState };
     this.listeners.forEach(listener => listener(this.state));
+    
+    // 保存设置到存储
+    if (newState.settings) {
+      StorageService.saveSettings(newState.settings);
+    }
   }
 
   /**
@@ -69,6 +75,12 @@ class WalletStore {
       } else {
         // 没有钱包数据，显示欢迎界面
         this.setState({ isUnlocked: false, wallet: null });
+      }
+      
+      // 加载设置
+      const settings = await StorageService.getSettings();
+      if (settings) {
+        this.setState({ settings: { ...this.state.settings, ...settings } });
       }
     } catch (error) {
       console.error('Failed to initialize wallet:', error);
@@ -219,6 +231,46 @@ class WalletStore {
     const transactions = [...this.state.transactions, transaction];
     this.setState({ transactions });
   }
+  
+  /**
+   * 更新设置
+   */
+  updateSettings(newSettings: Partial<WalletState['settings']>): void {
+    const updatedSettings = { ...this.state.settings, ...newSettings };
+    this.setState({ settings: updatedSettings });
+  }
+  
+  /**
+   * 切换主题
+   */
+  toggleTheme(): void {
+    const themes: ('light' | 'dark' | 'system')[] = ['light', 'dark', 'system'];
+    const currentIndex = themes.indexOf(this.state.settings.theme);
+    const nextIndex = (currentIndex + 1) % themes.length;
+    const newTheme = themes[nextIndex];
+    
+    this.updateSettings({ theme: newTheme });
+    
+    // 应用主题到DOM
+    this.applyTheme(newTheme);
+  }
+  
+  /**
+   * 应用主题到DOM
+   */
+  applyTheme(theme: 'light' | 'dark' | 'system'): void {
+    const root = document.documentElement;
+    
+    if (theme === 'system') {
+      const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      root.classList.toggle('dark', systemTheme === 'dark');
+    } else {
+      root.classList.toggle('dark', theme === 'dark');
+    }
+    
+    // 保存主题偏好
+    root.setAttribute('data-theme', theme);
+  }
 }
 
 // 创建全局实例
@@ -243,6 +295,9 @@ export function useWalletStore() {
     addAccount: () => walletStore.addAccount(),
     switchAccount: (index: number) => walletStore.switchAccount(index),
     switchNetwork: (network: Network) => walletStore.switchNetwork(network),
-    addTransaction: (transaction: Transaction) => walletStore.addTransaction(transaction)
+    addTransaction: (transaction: Transaction) => walletStore.addTransaction(transaction),
+    updateSettings: (newSettings: Partial<WalletState['settings']>) => walletStore.updateSettings(newSettings),
+    toggleTheme: () => walletStore.toggleTheme(),
+    applyTheme: (theme: 'light' | 'dark' | 'system') => walletStore.applyTheme(theme)
   };
 }
