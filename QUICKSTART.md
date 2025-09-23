@@ -114,8 +114,8 @@ npm run dev
 ## 📦 项目特色
 
 ### 🎨 现代化UI
-- 基于shadcn/ui组件库
-- TailwindCSS样式系统
+- 基于Ant Design组件库
+- UnoCSS样式系统
 - 响应式设计
 - 玻璃态效果设计
 - 流畅动画效果
@@ -148,7 +148,7 @@ npm run dev
 | Plasmo | v0.90.5 | 浏览器扩展框架 |
 | React | v18.3.1 | UI框架 |
 | TypeScript | v5.9.2 | 类型系统 |
-| TailwindCSS | v4.1.13 | 样式框架 |
+| UnoCSS | v66.5.2 | 样式框架 |
 | OKX SDK | v1.1.6 | 钱包SDK |
 | crypto-js | v4.2.0 | 加密库 |
 | Lucide React | v0.544.0 | 图标库 |
@@ -201,7 +201,7 @@ ave-wallet/
 └── 📝 配置层
     ├── package.json       # 项目配置
     ├── tsconfig.json      # TS配置
-    └── tailwind.config.js # 样式配置
+    └── uno.config.ts # 样式配置
 ```
 
 ## 🔧 开发命令
@@ -333,8 +333,8 @@ chrome://extensions -> 钱包扩展 -> 详细信息 -> 检查视图
 
 ### 官方文档
 - [Plasmo文档](https://docs.plasmo.com/)
-- [shadcn/ui文档](https://ui.shadcn.com/docs)
-- [TailwindCSS文档](https://tailwindcss.com/docs)
+- [Ant Design文档](https://ant.design/docs/react/introduce)
+- [UnoCSS文档](https://unocss.dev/)
 - [OKX Wallet SDK文档](https://github.com/okx/js-wallet-sdk)
 - [crypto-js文档](https://github.com/brix/crypto-js)
 

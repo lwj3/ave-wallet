@@ -42,7 +42,7 @@
 - ✅ **交易确认** - 安全的交易确认流程
 
 ### 用户体验
-- ✅ **现代化UI** - 基于shadcn/ui的精美界面
+- ✅ **现代化UI** - 基于Ant Design的精美界面
 - ✅ **响应式设计** - 适配不同屏幕尺寸
 - ✅ **玻璃态效果** - 现代化的视觉设计
 - ✅ **流畅动画** - 优雅的过渡动画效果
@@ -56,8 +56,8 @@
 - **[TypeScript](https://www.typescriptlang.org/)** `v5.9.2` - 类型安全的JavaScript
 
 ### UI和样式
-- **[TailwindCSS](https://tailwindcss.com/)** `v4.1.13` - 实用主义CSS框架
-- **[shadcn/ui](https://ui.shadcn.com/)** - 高质量React组件库
+- **[UnoCSS](https://unocss.dev/)** `v66.5.2` - 原子化CSS引擎
+- **[Ant Design](https://ant.design/)** - 高质量React组件库
 - **[Lucide React](https://lucide.dev/)** - 图标库
 - **[Glass UI](https://ui.glass/)** - 玻璃态效果组件
 
@@ -78,13 +78,6 @@
 ave-wallet/
 ├── src/                          # 源代码目录
 │   ├── components/               # React组件
-│   │   ├── ui/                  # 基础UI组件
-│   │   │   ├── button.tsx       # 按钮组件
-│   │   │   ├── card.tsx         # 卡片组件
-│   │   │   ├── input.tsx        # 输入框组件
-│   │   │   ├── dialog.tsx       # 对话框组件
-│   │   │   ├── tabs.tsx         # 标签页组件
-│   │   │   └── select.tsx       # 选择器组件
 │   │   ├── WelcomeScreen.tsx    # 欢迎界面
 │   │   ├── CreateWallet.tsx     # 创建钱包
 │   │   ├── ImportWallet.tsx     # 导入钱包
@@ -120,7 +113,7 @@ ave-wallet/
 │   └── background/              # Background脚本
 ├── package.json                  # 项目配置
 ├── tsconfig.json                # TypeScript配置
-├── tailwind.config.js           # TailwindCSS配置
+├── uno.config.ts                # UnoCSS配置
 ├── postcss.config.js            # PostCSS配置
 └── README.md                    # 项目说明
 ```
@@ -199,27 +192,84 @@ npm run package
 
 ## 🔧 配置说明
 
-### TailwindCSS配置
-```javascript
-// tailwind.config.js
-module.exports = {
-  content: ["./**/*.tsx"],
+### UnoCSS配置
+``javascript
+// uno.config.ts
+import { defineConfig } from 'unocss'
+
+export default defineConfig({
+  // 开启预设
+  presets: [
+    // 默认预设，包含常用的工具类
+    require('@unocss/preset-uno').default(),
+    // 属性化模式预设
+    require('@unocss/preset-attributify').default(),
+    // 图标预设
+    require('@unocss/preset-icons').default({
+      scale: 1.2,
+      warn: true,
+    }),
+  ],
+  
+  // 自定义主题
   theme: {
-    extend: {
-      colors: {
-        border: "hsl(var(--border))",
-        background: "hsl(var(--background))",
-        // ... 更多配色
-      }
-    }
-  }
+    colors: {
+      border: 'hsl(var(--border))',
+      background: 'hsl(var(--background))',
+      foreground: 'hsl(var(--foreground))',
+      primary: {
+        DEFAULT: 'hsl(var(--primary))',
+        foreground: 'hsl(var(--primary-foreground))',
+      },
+      secondary: {
+        DEFAULT: 'hsl(var(--secondary))',
+        foreground: 'hsl(var(--secondary-foreground))',
+      },
+      muted: {
+        DEFAULT: 'hsl(var(--muted))',
+        foreground: 'hsl(var(--muted-foreground))',
+      },
+      accent: {
+        DEFAULT: 'hsl(var(--accent))',
+        foreground: 'hsl(var(--accent-foreground))',
+      },
+      destructive: {
+        DEFAULT: 'hsl(var(--destructive))',
+        foreground: 'hsl(var(--destructive-foreground))',
+      },
+      success: {
+        DEFAULT: 'hsl(var(--success))',
+        foreground: 'hsl(var(--success-foreground))',
+      },
+      warning: {
+        DEFAULT: 'hsl(var(--warning))',
+        foreground: 'hsl(var(--warning-foreground))',
+      },
+    },
+    borderRadius: {
+      lg: 'var(--radius)',
+      md: 'calc(var(--radius) - 2px)',
+      sm: 'calc(var(--radius) - 4px)',
+    },
+  },
+})
+```
+
+### PostCSS配置
+```javascript
+// postcss.config.js
+module.exports = {
+  plugins: [
+    require('@unocss/postcss').default,
+    require('autoprefixer')
+  ]
 }
 ```
 
 ### Plasmo配置
 Plasmo会自动处理大部分配置，但你可以在 `package.json` 中自定义：
 
-```json
+``json
 {
   "scripts": {
     "dev": "plasmo dev",
@@ -234,7 +284,7 @@ Plasmo会自动处理大部分配置，但你可以在 `package.json` 中自定�
 ### TypeScript配置
 项目使用严格的TypeScript配置，支持路径映射：
 
-```json
+``json
 {
   "compilerOptions": {
     "strict": true,
@@ -304,7 +354,7 @@ Plasmo会自动处理大部分配置，但你可以在 `package.json` 中自定�
 ### Provider API
 钱包实现了完整的EIP-1193 Provider API：
 
-```javascript
+``javascript
 // 连接钱包
 await window.ethereum.request({ method: 'eth_requestAccounts' });
 
@@ -338,7 +388,7 @@ await window.ethereum.request({
 - `eth_getBalance` - 获取账户余额
 
 ### 事件系统
-```javascript
+``javascript
 // 监听账户变化
 window.ethereum.on('accountsChanged', (accounts) => {
   console.log('账户已切换:', accounts);
@@ -498,7 +548,7 @@ chrome --pack-extension=./build/chrome-mv3-prod --pack-extension-key=key.pem
 
 感谢以下优秀的开源项目：
 - [Plasmo](https://plasmo.com/) - 现代化扩展开发框架
-- [shadcn/ui](https://ui.shadcn.com/) - 优雅的React组件
+- [Ant Design](https://ant.design/) - 优雅的React组件库
 - [TailwindCSS](https://tailwindcss.com/) - 实用的CSS框架
 - [OKX JS Wallet SDK](https://github.com/okx/js-wallet-sdk) - 专业的钱包SDK
 - [crypto-js](https://github.com/brix/crypto-js) - JavaScript加密库

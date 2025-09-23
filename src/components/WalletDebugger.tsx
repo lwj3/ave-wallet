@@ -1,8 +1,16 @@
 import React, { useState } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
-import { Button } from '../components/ui/button';
-import { Input } from '../components/ui/input';
 import { useWalletStore } from '../store/walletStore';
+import { Button, Card, Input, message } from 'antd';
+import { 
+  LockOutlined, 
+  UnlockOutlined, 
+  PlusOutlined, 
+  ReloadOutlined, 
+  DatabaseOutlined, 
+  ClearOutlined,
+  CheckCircleOutlined,
+  CloseCircleOutlined
+} from '@ant-design/icons';
 
 /**
  * 钱包保存功能调试组件
@@ -169,99 +177,102 @@ export default function WalletDebugger() {
   return (
     <div className="w-full max-w-4xl mx-auto p-6 space-y-6">
       <Card>
-        <CardHeader>
-          <CardTitle className="text-xl font-bold text-blue-600">
+        <div className="p-6">
+          <h2 className="text-xl font-bold text-blue-600 mb-4">
             🧪 Ave Wallet 功能调试器
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium mb-2">测试密码:</label>
-            <Input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="输入测试密码"
-              className="w-full"
-            />
+          </h2>
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium mb-2">测试密码:</label>
+              <Input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="输入测试密码"
+                className="w-full"
+              />
+            </div>
+            
+            <div className="flex flex-wrap gap-2">
+              <Button 
+                onClick={testCreateWallet} 
+                disabled={isLoading}
+                type="primary"
+                icon={<PlusOutlined />}
+              >
+                创建钱包
+              </Button>
+              
+              <Button 
+                onClick={testUnlockWallet} 
+                disabled={isLoading}
+                type="primary"
+                icon={<UnlockOutlined />}
+              >
+                解锁钱包
+              </Button>
+              
+              <Button 
+                onClick={testLockWallet} 
+                disabled={isLoading}
+                type="default"
+                icon={<LockOutlined />}
+              >
+                锁定钱包
+              </Button>
+              
+              <Button 
+                onClick={testInitializeWallet} 
+                disabled={isLoading}
+                type="default"
+                icon={<ReloadOutlined />}
+              >
+                初始化钱包
+              </Button>
+              
+              <Button 
+                onClick={testStoragePermissions} 
+                disabled={isLoading}
+                type="default"
+                icon={<DatabaseOutlined />}
+              >
+                检查存储
+              </Button>
+              
+              <Button 
+                onClick={runCompleteTest} 
+                disabled={isLoading}
+                danger
+              >
+                完整测试
+              </Button>
+              
+              <Button 
+                onClick={clearLogs} 
+                disabled={isLoading}
+                icon={<ClearOutlined />}
+              >
+                清除日志
+              </Button>
+            </div>
           </div>
-          
-          <div className="flex flex-wrap gap-2">
-            <Button 
-              onClick={testCreateWallet} 
-              disabled={isLoading}
-              className="bg-green-600 hover:bg-green-700"
-            >
-              创建钱包
-            </Button>
-            
-            <Button 
-              onClick={testUnlockWallet} 
-              disabled={isLoading}
-              className="bg-blue-600 hover:bg-blue-700"
-            >
-              解锁钱包
-            </Button>
-            
-            <Button 
-              onClick={testLockWallet} 
-              disabled={isLoading}
-              className="bg-orange-600 hover:bg-orange-700"
-            >
-              锁定钱包
-            </Button>
-            
-            <Button 
-              onClick={testInitializeWallet} 
-              disabled={isLoading}
-              className="bg-purple-600 hover:bg-purple-700"
-            >
-              初始化钱包
-            </Button>
-            
-            <Button 
-              onClick={testStoragePermissions} 
-              disabled={isLoading}
-              className="bg-gray-600 hover:bg-gray-700"
-            >
-              检查存储
-            </Button>
-            
-            <Button 
-              onClick={runCompleteTest} 
-              disabled={isLoading}
-              className="bg-red-600 hover:bg-red-700"
-            >
-              完整测试
-            </Button>
-            
-            <Button 
-              onClick={clearLogs} 
-              disabled={isLoading}
-              variant="outline"
-            >
-              清除日志
-            </Button>
-          </div>
-        </CardContent>
+        </div>
       </Card>
 
       <Card>
-        <CardHeader>
-          <CardTitle className="text-lg font-semibold">当前钱包状态</CardTitle>
-        </CardHeader>
-        <CardContent>
+        <div className="p-6">
+          <h3 className="text-lg font-semibold mb-4">当前钱包状态</h3>
           <div className="grid grid-cols-2 gap-4 text-sm">
             <div>
               <strong>解锁状态:</strong> 
               <span className={`ml-2 ${isUnlocked ? 'text-green-600' : 'text-red-600'}`}>
-                {isUnlocked ? '🔓 已解锁' : '🔒 已锁定'}
+                {isUnlocked ? <><UnlockOutlined className="mr-1" />已解锁</> : <><LockOutlined className="mr-1" />已锁定</>}
               </span>
             </div>
             <div>
               <strong>钱包数据:</strong> 
               <span className={`ml-2 ${wallet ? 'text-green-600' : 'text-gray-500'}`}>
-                {wallet ? '💾 存在' : '❌ 不存在'}
+                {wallet ? <><CheckCircleOutlined className="mr-1" />存在</> : <><CloseCircleOutlined className="mr-1" />不存在</>}
               </span>
             </div>
             {wallet && (
@@ -285,14 +296,12 @@ export default function WalletDebugger() {
               </>
             )}
           </div>
-        </CardContent>
+        </div>
       </Card>
 
       <Card>
-        <CardHeader>
-          <CardTitle className="text-lg font-semibold">测试日志</CardTitle>
-        </CardHeader>
-        <CardContent>
+        <div className="p-6">
+          <h3 className="text-lg font-semibold mb-4">测试日志</h3>
           <div className="bg-gray-900 text-green-400 p-4 rounded-lg font-mono text-sm h-64 overflow-y-auto">
             {testResults.length === 0 ? (
               <div className="text-gray-500">等待测试开始...</div>
@@ -307,7 +316,7 @@ export default function WalletDebugger() {
               <div className="text-yellow-400 animate-pulse">正在处理...</div>
             )}
           </div>
-        </CardContent>
+        </div>
       </Card>
     </div>
   );

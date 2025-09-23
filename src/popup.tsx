@@ -7,7 +7,8 @@ import { UnlockScreen } from './components/UnlockScreen';
 import { WalletDashboard } from './components/WalletDashboard';
 import WalletDebugger from './components/WalletDebugger';
 import { useWalletStore } from './store/walletStore';
-import { Button } from './components/ui/button';
+import { Button } from 'antd';
+import { BugOutlined, ArrowLeftOutlined } from '@ant-design/icons';
 
 type ViewType = 'welcome' | 'create' | 'import' | 'unlock' | 'dashboard' | 'debug';
 
@@ -117,12 +118,13 @@ function PopupApp() {
       {isDebugMode && currentView !== 'debug' && (
         <div className="absolute top-2 right-2 z-50">
           <Button
+            type="primary"
+            danger
+            icon={<BugOutlined />}
             onClick={() => setCurrentView('debug')}
-            className="text-xs bg-red-500 hover:bg-red-600 text-white px-2 py-1"
-            size="sm"
-            variant="default"
+            size="small"
           >
-            🔧 调试
+            调试
           </Button>
         </div>
       )}
@@ -131,12 +133,12 @@ function PopupApp() {
       {currentView === 'debug' && (
         <div className="absolute top-2 left-2 z-50">
           <Button
+            type="default"
+            icon={<ArrowLeftOutlined />}
             onClick={() => setCurrentView('welcome')}
-            className="text-xs bg-gray-500 hover:bg-gray-600 text-white px-2 py-1"
-            size="sm"
-            variant="default"
+            size="small"
           >
-            ← 返回
+            返回
           </Button>
         </div>
       )}

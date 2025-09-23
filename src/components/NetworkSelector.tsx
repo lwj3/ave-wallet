@@ -2,7 +2,13 @@ import React, { useState } from 'react';
 import { Network } from '../types/wallet';
 import { NetworkService, NETWORKS } from '../services/networkService';
 import { useWalletStore } from '../store/walletStore';
-import { Button } from './ui/button';
+import { Button, Switch, Modal, Form, Input, message } from 'antd';
+import { 
+  CheckOutlined, 
+  CloseOutlined, 
+  DownOutlined, 
+  PlusOutlined 
+} from '@ant-design/icons';
 
 interface NetworkSelectorProps {
   onClose?: () => void;
@@ -32,6 +38,7 @@ export function NetworkSelector({ onClose }: NetworkSelectorProps) {
       onClose?.();
     } catch (error) {
       console.error('Failed to switch network:', error);
+      message.error('切换网络失败');
     } finally {
       setIsLoading(false);
     }
@@ -53,18 +60,10 @@ export function NetworkSelector({ onClose }: NetworkSelectorProps) {
       {/* 测试网络开关 */}
       <div className="flex items-center justify-between mb-4 p-3 bg-gray-50 rounded-lg">
         <span className="text-sm font-medium text-gray-700">显示测试网络</span>
-        <Button
-          onClick={() => setShowTestnets(!showTestnets)}
-          className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-            showTestnets ? 'bg-blue-600' : 'bg-gray-300'
-          }`}
-        >
-          <span
-            className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-              showTestnets ? 'translate-x-6' : 'translate-x-1'
-            }`}
-          />
-        </Button>
+        <Switch
+          checked={showTestnets}
+          onChange={setShowTestnets}
+        />
       </div>
 
       {/* 网络列表 */}
@@ -83,7 +82,7 @@ export function NetworkSelector({ onClose }: NetworkSelectorProps) {
       {/* 添加自定义网络按钮 */}
       <div className="mt-4 pt-4 border-t border-gray-200">
         <button className="btn-ghost w-full text-blue-600 hover:text-blue-700">
-          + 添加自定义网络
+          <PlusOutlined className="mr-1" /> 添加自定义网络
         </button>
       </div>
     </div>
@@ -101,12 +100,13 @@ function NetworkItem({ network, isActive, isLoading, onClick }: NetworkItemProps
   return (
     <Button
       onClick={onClick}
+      loading={isLoading}
       disabled={isLoading}
       className={`w-full p-3 rounded-lg text-left transition-all duration-200 ${
         isActive
           ? 'bg-blue-50 border-2 border-blue-500 text-blue-700'
           : 'bg-white border border-gray-200 hover:bg-gray-50 hover:border-gray-300'
-      } ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
+      }`}
     >
       <div className="flex items-center justify-between">
         <div className="flex-1">
@@ -127,7 +127,7 @@ function NetworkItem({ network, isActive, isLoading, onClick }: NetworkItemProps
         
         {isActive && (
           <div className="text-blue-600">
-            ✓
+            <CheckOutlined />
           </div>
         )}
         
@@ -160,7 +160,7 @@ export function NetworkIndicator() {
         <span className="text-sm font-medium text-gray-700 max-w-24 truncate">
           {currentNetwork.name}
         </span>
-        <span className="ml-1 text-xs text-gray-500">▼</span>
+        <DownOutlined className="ml-1 text-xs text-gray-500" />
       </Button>
 
       {showSelector && (
@@ -183,56 +183,42 @@ export function NetworkIndicator() {
 
 // 添加自定义网络对话框
 export function AddNetworkDialog({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
-  const [formData, setFormData] = useState({
-    name: '',
-    chainId: '',
-    rpcUrl: '',
-    blockExplorerUrl: '',
-    symbol: '',
-    decimals: '18'
-  });
+  const [form] = Form.useForm();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async (values: any) => {
     setIsLoading(true);
     setError('');
 
     try {
-      const chainId = parseInt(formData.chainId);
+      const chainId = parseInt(values.chainId);
       if (isNaN(chainId) || chainId <= 0) {
         throw new Error('无效的链 ID');
       }
 
       const network: Network = {
-        name: formData.name,
+        name: values.name,
         chainId,
-        rpcUrl: formData.rpcUrl,
-        blockExplorerUrl: formData.blockExplorerUrl,
+        rpcUrl: values.rpcUrl,
+        blockExplorerUrl: values.blockExplorerUrl,
         nativeCurrency: {
-          name: formData.symbol,
-          symbol: formData.symbol,
-          decimals: parseInt(formData.decimals)
+          name: values.symbol,
+          symbol: values.symbol,
+          decimals: parseInt(values.decimals)
         }
       };
 
       if (NetworkService.addCustomNetwork(network)) {
         onClose();
-        // 重置表单
-        setFormData({
-          name: '',
-          chainId: '',
-          rpcUrl: '',
-          blockExplorerUrl: '',
-          symbol: '',
-          decimals: '18'
-        });
+        form.resetFields();
+        message.success('网络添加成功');
       } else {
         setError('添加网络失败');
       }
     } catch (error) {
       setError(error instanceof Error ? error.message : '添加网络失败');
+      message.error('添加网络失败');
     } finally {
       setIsLoading(false);
     }
@@ -241,105 +227,80 @@ export function AddNetworkDialog({ isOpen, onClose }: { isOpen: boolean; onClose
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-      <div className="card-modern max-w-md w-full mx-4">
-        <h3 className="text-lg font-bold text-gray-800 mb-6">添加自定义网络</h3>
-        
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              网络名称
-            </label>
-            <input
-              type="text"
-              value={formData.name}
-              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-              className="input-primary"
-              placeholder="例如：Polygon"
-              required
-            />
-          </div>
+    <Modal
+      title="添加自定义网络"
+      open={isOpen}
+      onCancel={onClose}
+      footer={null}
+      width={400}
+    >
+      <Form
+        form={form}
+        onFinish={handleSubmit}
+        layout="vertical"
+      >
+        <Form.Item
+          name="name"
+          label="网络名称"
+          rules={[{ required: true, message: '请输入网络名称' }]}
+        >
+          <Input placeholder="例如：Polygon" />
+        </Form.Item>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              链 ID
-            </label>
-            <input
-              type="number"
-              value={formData.chainId}
-              onChange={(e) => setFormData({ ...formData, chainId: e.target.value })}
-              className="input-primary"
-              placeholder="例如：137"
-              required
-            />
-          </div>
+        <Form.Item
+          name="chainId"
+          label="链 ID"
+          rules={[{ required: true, message: '请输入链 ID' }]}
+        >
+          <Input type="number" placeholder="例如：137" />
+        </Form.Item>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              RPC URL
-            </label>
-            <input
-              type="url"
-              value={formData.rpcUrl}
-              onChange={(e) => setFormData({ ...formData, rpcUrl: e.target.value })}
-              className="input-primary"
-              placeholder="https://polygon-rpc.com"
-              required
-            />
-          </div>
+        <Form.Item
+          name="rpcUrl"
+          label="RPC URL"
+          rules={[{ required: true, message: '请输入 RPC URL' }]}
+        >
+          <Input placeholder="https://polygon-rpc.com" />
+        </Form.Item>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              区块浏览器 URL（可选）
-            </label>
-            <input
-              type="url"
-              value={formData.blockExplorerUrl}
-              onChange={(e) => setFormData({ ...formData, blockExplorerUrl: e.target.value })}
-              className="input-primary"
-              placeholder="https://polygonscan.com"
-            />
-          </div>
+        <Form.Item
+          name="blockExplorerUrl"
+          label="区块浏览器 URL（可选）"
+        >
+          <Input placeholder="https://polygonscan.com" />
+        </Form.Item>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              货币符号
-            </label>
-            <input
-              type="text"
-              value={formData.symbol}
-              onChange={(e) => setFormData({ ...formData, symbol: e.target.value })}
-              className="input-primary"
-              placeholder="例如：MATIC"
-              required
-            />
-          </div>
+        <Form.Item
+          name="symbol"
+          label="货币符号"
+          rules={[{ required: true, message: '请输入货币符号' }]}
+        >
+          <Input placeholder="例如：MATIC" />
+        </Form.Item>
 
-          {error && (
-            <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-red-600 text-sm">
-              {error}
-            </div>
-          )}
+        <Form.Item
+          name="decimals"
+          label="小数位数"
+          initialValue="18"
+        >
+          <Input type="number" placeholder="18" />
+        </Form.Item>
 
-          <div className="flex gap-3 pt-4">
-            <button
-              type="button"
-              onClick={onClose}
-              className="btn-secondary flex-1"
-              disabled={isLoading}
-            >
-              取消
-            </button>
-            <button
-              type="submit"
-              className="btn-primary flex-1"
-              disabled={isLoading}
-            >
-              {isLoading ? '添加中...' : '添加网络'}
-            </button>
+        {error && (
+          <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-red-600 text-sm mb-4">
+            {error}
           </div>
-        </form>
-      </div>
-    </div>
+        )}
+
+        <div className="flex gap-3 pt-4">
+          <Button onClick={onClose} disabled={isLoading} className="flex-1">
+            取消
+          </Button>
+          <Button type="primary" htmlType="submit" loading={isLoading} className="flex-1">
+            {isLoading ? '添加中...' : '添加网络'}
+          </Button>
+        </div>
+      </Form>
+    </Modal>
   );
 }

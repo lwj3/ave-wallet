@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { Button } from '~/components/ui/button';
-import { Input } from '~/components/ui/input';
-import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card';
 import { ArrowLeft, Send } from 'lucide-react';
 import { useWalletStore } from '~/store/walletStore';
-import { walletService } from '~/services/walletService';
+import { WalletService } from '~/services/walletService';
+import { RpcService } from '~/services/rpcService';
 import { ethers } from 'ethers';
+import { Button, Card, Input, message } from 'antd';
+import { ArrowLeftOutlined, SendOutlined } from '@ant-design/icons';
 
 interface SendTransactionProps {
   onBack: () => void;
@@ -40,20 +40,21 @@ export function SendTransaction({ onBack }: SendTransactionProps) {
       }
 
       // 估算gas费用
-      const estimation = await walletService.estimateGas(
-        currentAccount.address,
-        recipient,
-        amount,
-        '0x',
-        currentNetwork
-      );
+      const estimation = await RpcService.estimateGas(currentNetwork, {
+        from: currentAccount.address,
+        to: recipient,
+        value: ethers.parseEther(amount).toString()
+      });
 
-      setGasLimit(estimation.gasLimit);
-      setGasPrice(estimation.gasPrice);
+      setGasLimit(estimation);
+      
+      // 获取当前 gas 价格
+      const currentGasPrice = await RpcService.getGasPrice(currentNetwork);
+      setGasPrice(currentGasPrice);
       
       // 计算总费用
       const totalFee = (
-        BigInt(estimation.gasLimit) * BigInt(estimation.gasPrice)
+        BigInt(estimation) * BigInt(currentGasPrice)
       ).toString();
       setEstimatedFee(ethers.formatEther(totalFee));
       
@@ -75,17 +76,27 @@ export function SendTransaction({ onBack }: SendTransactionProps) {
     setError('');
 
     try {
-      const txHash = await walletService.sendTransaction(
-        currentAccount.privateKey,
-        recipient,
-        amount,
-        gasLimit,
-        gasPrice,
-        currentNetwork
-      );
+      // 获取 nonce
+      const nonce = await RpcService.getTransactionCount(currentNetwork, currentAccount.address);
+      
+      // 构造交易对象
+      const transaction = {
+        to: recipient,
+        value: ethers.parseEther(amount).toString(),
+        gasLimit: gasLimit,
+        gasPrice: gasPrice,
+        nonce: nonce,
+        chainId: currentNetwork.chainId
+      };
+
+      // 签名交易
+      const signedTx = await WalletService.signTransaction(currentAccount.privateKey, transaction);
+
+      // 发送交易
+      const txHash = await RpcService.sendRawTransaction(currentNetwork, signedTx);
 
       // 添加交易到历史记录
-      const transaction = {
+      const transactionRecord = {
         hash: txHash,
         from: currentAccount.address,
         to: recipient,
@@ -97,13 +108,15 @@ export function SendTransaction({ onBack }: SendTransactionProps) {
       };
 
       // 这里应该调用store的方法添加交易
-      console.log('Transaction sent:', transaction);
+      console.log('Transaction sent:', transactionRecord);
+      message.success('交易发送成功');
       
       // 返回主界面
       onBack();
     } catch (error) {
       console.error('Transaction failed:', error);
       setError('交易发送失败');
+      message.error('交易发送失败');
     } finally {
       setIsSending(false);
     }
@@ -112,23 +125,25 @@ export function SendTransaction({ onBack }: SendTransactionProps) {
   return (
     <div className="h-full flex flex-col p-4">
       <div className="flex items-center mb-6">
-        <Button variant="ghost" size="icon" onClick={onBack}>
-          <ArrowLeft className="h-4 w-4" />
-        </Button>
+        <Button 
+          type="text" 
+          icon={<ArrowLeftOutlined />} 
+          onClick={onBack}
+        />
         <h1 className="text-xl font-semibold ml-2">发送 {currentNetwork.nativeCurrency.symbol}</h1>
       </div>
 
       <div className="space-y-4 flex-1">
         {/* 账户余额 */}
         <Card>
-          <CardContent className="p-4">
+          <div className="p-4">
             <div className="text-center">
-              <div className="text-sm text-muted-foreground">可用余额</div>
+              <div className="text-sm text-gray-500">可用余额</div>
               <div className="text-2xl font-bold">
                 {currentAccount?.balance || '0'} {currentNetwork.nativeCurrency.symbol}
               </div>
             </div>
-          </CardContent>
+          </div>
         </Card>
 
         {/* 收款地址 */}
@@ -152,7 +167,7 @@ export function SendTransaction({ onBack }: SendTransactionProps) {
               placeholder="0.0"
               step="0.000001"
             />
-            <div className="absolute right-3 top-1/2 transform -translate-y-1/2 text-sm text-muted-foreground">
+            <div className="absolute right-3 top-1/2 transform -translate-y-1/2 text-sm text-gray-500">
               {currentNetwork.nativeCurrency.symbol}
             </div>
           </div>
@@ -160,56 +175,55 @@ export function SendTransaction({ onBack }: SendTransactionProps) {
 
         {/* Gas费用设置 */}
         <Card>
-          <CardHeader>
-            <CardTitle className="text-sm">Gas费用</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1">
-                <label className="text-xs">Gas Limit</label>
-                <Input
-                  value={gasLimit}
-                  onChange={(e) => setGasLimit(e.target.value)}
-                  placeholder="21000"
-                />
+          <div className="p-4">
+            <h3 className="text-sm font-semibold mb-3">Gas费用</h3>
+            <div className="space-y-3">
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <label className="text-xs">Gas Limit</label>
+                  <Input
+                    value={gasLimit}
+                    onChange={(e) => setGasLimit(e.target.value)}
+                    placeholder="21000"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-xs">Gas Price (Gwei)</label>
+                  <Input
+                    value={gasPrice ? ethers.formatUnits(gasPrice, 'gwei') : ''}
+                    onChange={(e) => {
+                      const gwei = e.target.value;
+                      if (gwei) {
+                        setGasPrice(ethers.parseUnits(gwei, 'gwei').toString());
+                      } else {
+                        setGasPrice('');
+                      }
+                    }}
+                    placeholder="20"
+                  />
+                </div>
               </div>
-              <div className="space-y-1">
-                <label className="text-xs">Gas Price (Gwei)</label>
-                <Input
-                  value={gasPrice ? ethers.formatUnits(gasPrice, 'gwei') : ''}
-                  onChange={(e) => {
-                    const gwei = e.target.value;
-                    if (gwei) {
-                      setGasPrice(ethers.parseUnits(gwei, 'gwei').toString());
-                    } else {
-                      setGasPrice('');
-                    }
-                  }}
-                  placeholder="20"
-                />
-              </div>
-            </div>
-            
-            <Button
-              variant="outline"
-              className="w-full"
-              onClick={handleEstimateGas}
-              disabled={isEstimating || !recipient || !amount}
-            >
-              {isEstimating ? '估算中...' : '估算Gas费用'}
-            </Button>
+              
+              <Button
+                onClick={handleEstimateGas}
+                disabled={isEstimating || !recipient || !amount}
+                className="w-full"
+              >
+                {isEstimating ? '估算中...' : '估算Gas费用'}
+              </Button>
 
-            {estimatedFee && (
-              <div className="text-center p-2 bg-muted rounded">
-                <div className="text-xs text-muted-foreground">预估费用</div>
-                <div className="font-medium">{estimatedFee} {currentNetwork.nativeCurrency.symbol}</div>
-              </div>
-            )}
-          </CardContent>
+              {estimatedFee && (
+                <div className="text-center p-2 bg-gray-100 rounded">
+                  <div className="text-xs text-gray-500">预估费用</div>
+                  <div className="font-medium">{estimatedFee} {currentNetwork.nativeCurrency.symbol}</div>
+                </div>
+              )}
+            </div>
+          </div>
         </Card>
 
         {error && (
-          <div className="text-sm text-destructive text-center p-2 bg-destructive/10 rounded">
+          <div className="text-sm text-red-500 text-center p-2 bg-red-50 rounded">
             {error}
           </div>
         )}
@@ -217,16 +231,18 @@ export function SendTransaction({ onBack }: SendTransactionProps) {
 
       {/* 发送按钮 */}
       <Button
+        type="primary"
         onClick={handleSendTransaction}
+        loading={isSending}
         disabled={isSending || !recipient || !amount || !gasPrice}
         className="w-full mt-4"
-        size="lg"
+        size="large"
       >
         {isSending ? (
           '发送中...'
         ) : (
           <>
-            <Send className="h-4 w-4 mr-2" />
+            <SendOutlined className="mr-2" />
             发送交易
           </>
         )}

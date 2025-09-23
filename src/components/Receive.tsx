@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { Button } from '~/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card';
 import { ArrowLeft, Copy, QrCode, Check } from 'lucide-react';
 import { useWalletStore } from '~/store/walletStore';
+import { Button, Card, message } from 'antd';
+import { CopyOutlined, CheckOutlined, ArrowLeftOutlined } from '@ant-design/icons';
 
 interface ReceiveProps {
   onBack: () => void;
@@ -17,6 +17,7 @@ export function Receive({ onBack }: ReceiveProps) {
     if (currentAccount?.address) {
       await navigator.clipboard.writeText(currentAccount.address);
       setCopied(true);
+      message.success('地址已复制到剪贴板');
       setTimeout(() => setCopied(false), 2000);
     }
   };
@@ -28,52 +29,54 @@ export function Receive({ onBack }: ReceiveProps) {
   return (
     <div className="h-full flex flex-col p-4">
       <div className="flex items-center mb-6">
-        <Button variant="ghost" size="icon" onClick={onBack}>
-          <ArrowLeft className="h-4 w-4" />
-        </Button>
+        <Button 
+          type="text" 
+          icon={<ArrowLeftOutlined />} 
+          onClick={onBack}
+        />
         <h1 className="text-xl font-semibold ml-2">接收 {currentNetwork.nativeCurrency.symbol}</h1>
       </div>
 
       <div className="flex-1 flex flex-col items-center justify-center space-y-6">
         {/* 二维码占位符 */}
         <Card className="w-full max-w-xs">
-          <CardContent className="p-6">
-            <div className="aspect-square bg-muted rounded-lg flex items-center justify-center">
-              <QrCode className="h-24 w-24 text-muted-foreground" />
+          <div className="p-6">
+            <div className="aspect-square bg-gray-100 rounded-lg flex items-center justify-center">
+              <QrCode className="h-24 w-24 text-gray-400" />
             </div>
-          </CardContent>
+          </div>
         </Card>
 
         {/* 地址信息 */}
         <Card className="w-full">
-          <CardHeader>
-            <CardTitle className="text-center text-sm">您的 {currentNetwork.name} 地址</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="text-center">
-              <div className="font-mono text-sm bg-muted p-3 rounded-lg break-all">
-                {currentAccount?.address}
+          <div className="p-6">
+            <h3 className="text-center text-sm font-semibold mb-4">您的 {currentNetwork.name} 地址</h3>
+            <div className="space-y-4">
+              <div className="text-center">
+                <div className="font-mono text-sm bg-gray-100 p-3 rounded-lg break-all">
+                  {currentAccount?.address}
+                </div>
               </div>
-            </div>
 
-            <Button
-              onClick={handleCopyAddress}
-              variant="outline"
-              className="w-full"
-            >
-              {copied ? (
-                <>
-                  <Check className="h-4 w-4 mr-2" />
-                  已复制
-                </>
-              ) : (
-                <>
-                  <Copy className="h-4 w-4 mr-2" />
-                  复制地址
-                </>
-              )}
-            </Button>
-          </CardContent>
+              <Button
+                onClick={handleCopyAddress}
+                type={copied ? "default" : "primary"}
+                className="w-full"
+              >
+                {copied ? (
+                  <>
+                    <CheckOutlined className="mr-2" />
+                    已复制
+                  </>
+                ) : (
+                  <>
+                    <CopyOutlined className="mr-2" />
+                    复制地址
+                  </>
+                )}
+              </Button>
+            </div>
+          </div>
         </Card>
 
         {/* 提示信息 */}

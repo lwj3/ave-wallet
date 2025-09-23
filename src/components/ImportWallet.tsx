@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
 import { useWalletStore } from '../store/walletStore';
 import { WalletService } from '../services/walletService';
-import { Input } from './ui/input';
-import { Button } from './ui/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from './ui/card';
+import { Button, Card, Input, message } from 'antd';
+import { KeyOutlined, LockOutlined, ImportOutlined } from '@ant-design/icons';
 
 interface ImportWalletProps {
   onBack?: () => void;
@@ -59,27 +58,27 @@ export function ImportWallet({ onBack, onSuccess }: ImportWalletProps) {
 
   return (
     <div className="w-full h-full bg-white p-6 font-sans overflow-auto">
-      <Card className="w-full max-w-md mx-auto shadow-lg">
-        <CardHeader>
-          <div className="flex items-center">
-            <Button
-              onClick={onBack}
-              variant="ghost"
-              size="icon"
-              className="mr-2"
-            >
-              ←
-            </Button>
-            <CardTitle className="text-xl font-bold text-gray-800">
-              导入钱包
-            </CardTitle>
-          </div>
-          <CardDescription>
-            请输入您的助记词和新密码来导入现有钱包
-          </CardDescription>
-        </CardHeader>
+      <Card 
+        className="w-full max-w-md mx-auto shadow-lg"
+        style={{ borderRadius: '0.75rem' }}
+      >
+        <div className="flex items-center mb-6">
+          <Button
+            type="text"
+            icon={<span className="text-2xl">←</span>}
+            onClick={onBack}
+            className="mr-2"
+          />
+          <h1 className="text-xl font-bold text-gray-800">
+            导入钱包
+          </h1>
+        </div>
         
-        <CardContent className="space-y-6">
+        <p className="text-gray-600 mb-6">
+          请输入您的助记词和新密码来导入现有钱包
+        </p>
+
+        <div className="space-y-6">
           {/* 助记词输入 */}
           <div className="space-y-4">
             <div>
@@ -87,12 +86,12 @@ export function ImportWallet({ onBack, onSuccess }: ImportWalletProps) {
                 <span className="mr-2">🔑</span>
                 助记词
               </label>
-              <textarea
+              <Input.TextArea
                 value={mnemonic}
                 onChange={(e) => setMnemonic(e.target.value)}
                 placeholder="请输入12或24个助记词，用空格分隔"
                 rows={4}
-                className="w-full px-3 py-2 text-sm border border-input bg-background rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-none"
+                className="text-sm"
               />
               <div className="flex justify-between items-center mt-2">
                 <div className="text-xs text-gray-500">
@@ -117,6 +116,8 @@ export function ImportWallet({ onBack, onSuccess }: ImportWalletProps) {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="请输入密码（至少8位）"
+                size="large"
+                prefix={<LockOutlined />}
               />
             </div>
             <div>
@@ -128,6 +129,8 @@ export function ImportWallet({ onBack, onSuccess }: ImportWalletProps) {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="请再次输入密码"
+                size="large"
+                prefix={<LockOutlined />}
               />
             </div>
           </div>
@@ -141,25 +144,22 @@ export function ImportWallet({ onBack, onSuccess }: ImportWalletProps) {
               </div>
             </div>
           )}
-        </CardContent>
+        </div>
         
-        <CardFooter>
+        <div className="mt-8">
           <Button
+            type="primary"
+            size="large"
             onClick={handleImportWallet}
+            loading={isLoading}
             disabled={isLoading || !mnemonic.trim() || !password || !confirmPassword}
             className="w-full py-6 text-base font-semibold rounded-xl"
-            variant={isLoading || !mnemonic.trim() || !password || !confirmPassword ? "secondary" : "default"}
+            style={{ borderRadius: '0.75rem' }}
           >
-            {isLoading ? (
-              <div className="flex items-center justify-center">
-                <div className="shimmer w-4 h-4 rounded mr-2"></div>
-                导入中...
-              </div>
-            ) : (
-              '导入钱包'
-            )}
+            <ImportOutlined className="mr-2" />
+            {isLoading ? '导入中...' : '导入钱包'}
           </Button>
-        </CardFooter>
+        </div>
       </Card>
     </div>
   );
