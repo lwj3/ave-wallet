@@ -3,7 +3,7 @@ import { useWalletStore } from '../store/walletStore';
 import { NetworkIndicator } from './NetworkSelector';
 import { Settings } from './Settings';
 import { Button, Dropdown, Menu, message } from 'antd';
-import { SettingOutlined, LockOutlined, CopyOutlined, CheckOutlined, DownOutlined } from '@ant-design/icons';
+import { SettingOutlined, LockOutlined, CopyOutlined, CheckOutlined, DownOutlined, SendOutlined, HistoryOutlined, UserOutlined } from '@ant-design/icons';
 
 export function WalletDashboard() {
   const { wallet, lockWallet, addAccount, switchAccount, settings, applyTheme } = useWalletStore();
@@ -109,7 +109,7 @@ export function WalletDashboard() {
       </div>
 
       {/* 主要内容区域 */}
-      <div className="px-5 py-6">
+      <div className="px-5 py-6 h-[550px] overflow-y-auto">
         {/* 账户信息 */}
         <div className="text-center mb-8">
           <div className="card-modern bg-gradient-to-br from-blue-50 to-purple-50 border-0 mb-4 slide-up">
@@ -142,20 +142,46 @@ export function WalletDashboard() {
 
         {/* 操作按钮 */}
         <div className="flex gap-3 mb-8">
-          <Button type="primary" className="flex-1">
+          <Button 
+            type="primary" 
+            className="flex-1"
+            icon={<SendOutlined />}
+            onClick={() => {
+              // 这里应该通知父组件切换到发送页面
+              // 但由于这是dashboard组件，我们需要通过其他方式导航
+              window.dispatchEvent(new CustomEvent('navigate', { detail: 'send' }));
+            }}
+          >
             发送
           </Button>
-          <Button className="flex-1">
-            接收
+          <Button 
+            className="flex-1"
+            icon={<UserOutlined />}
+            onClick={() => {
+              window.dispatchEvent(new CustomEvent('navigate', { detail: 'account' }));
+            }}
+          >
+            账户
           </Button>
         </div>
 
         {/* 交易历史 */}
         <div>
-          <h3 className="text-lg font-bold text-gray-800 mb-4 flex items-center">
-            <span className="w-2 h-2 bg-blue-500 rounded-full mr-2"></span>
-            交易历史
-          </h3>
+          <div className="flex justify-between items-center mb-4">
+            <h3 className="text-lg font-bold text-gray-800 flex items-center">
+              <span className="w-2 h-2 bg-blue-500 rounded-full mr-2"></span>
+              交易历史
+            </h3>
+            <Button 
+              type="link" 
+              icon={<HistoryOutlined />}
+              onClick={() => {
+                window.dispatchEvent(new CustomEvent('navigate', { detail: 'transactions' }));
+              }}
+            >
+              查看全部
+            </Button>
+          </div>
           <div className="card-modern border-dashed border-2 border-gray-200 text-center py-10 px-5 text-gray-500">
             <div className="text-5xl mb-4">📝</div>
             <p className="text-base mb-2 font-medium">暂无交易记录</p>

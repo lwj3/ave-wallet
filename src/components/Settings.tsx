@@ -33,10 +33,9 @@ export function Settings() {
   };
 
   return (
-    <div className="w-full h-full bg-white font-sans p-4">
+    <div className="w-full h-full bg-white font-sans">
       <Card className="max-w-md mx-auto">
-        <div className="p-6">
-          <h2 className="text-xl font-semibold mb-6">设置</h2>
+        <div className="p-2">
           <div className="space-y-6">
             {/* 主题设置 */}
             <div>

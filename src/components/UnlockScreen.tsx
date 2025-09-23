@@ -20,8 +20,10 @@ export function UnlockScreen({ onForgotPassword, onUnlockSuccess }: UnlockScreen
       console.log('钱包已解锁，调用成功回调');
       // 使用 setTimeout 确保状态完全更新后再调用回调
       setTimeout(() => {
+        // 解锁成功后发送导航事件到 PopupApp
+        window.dispatchEvent(new CustomEvent('navigate', { detail: 'dashboard' }));
         onUnlockSuccess?.();
-      }, 0);
+      }, 100); // 增加延迟确保事件被正确处理
     }
   }, [isUnlocked, wallet, onUnlockSuccess]);
 

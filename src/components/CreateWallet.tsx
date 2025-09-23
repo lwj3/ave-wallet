@@ -57,14 +57,12 @@ export function CreateWallet({ onBack, onSuccess, onWalletCreated }: CreateWalle
       if (onWalletCreated) {
         onWalletCreated();
       }
-      // 跳转到欢迎页面，让 useEffect 重新检查状态
-      window.location.reload();
     }
   };
 
   if (step === 'password') {
     return (
-      <div className="w-full h-full bg-white p-6 font-sans">
+      <div className="flex flex-col items-center justify-center min-h-full p-6 gradient-primary font-sans w-full h-full bg-white  p-6 font-sans">
         <Card 
           className="w-full max-w-md mx-auto shadow-lg"
           style={{ borderRadius: '0.75rem' }}
@@ -153,16 +151,11 @@ export function CreateWallet({ onBack, onSuccess, onWalletCreated }: CreateWalle
           style={{ borderRadius: '0.75rem' }}
         >
           <div className="text-center">
-            <div 
-              className="w-16 h-16 bg-gradient-to-r from-green-500 to-blue-500 rounded-2xl mx-auto mb-4 flex items-center justify-center text-2xl text-white"
-              style={{ borderRadius: '1rem' }}
-            >
-              🔐
-            </div>
+  
             <h1 className="text-xl font-bold text-gray-800 mb-2">
               保存助记词
             </h1>
-            <p className="text-gray-600">
+            <p className="text-gray-600 text-xs">
               请安全保存以下助记词，它是恢复钱包的唯一方式
             </p>
           </div>
@@ -185,14 +178,13 @@ export function CreateWallet({ onBack, onSuccess, onWalletCreated }: CreateWalle
             </div>
 
             {/* 确认复选框 */}
-            <div className="bg-red-50 border border-red-200 rounded-xl p-4" style={{ borderRadius: '0.75rem' }}>
+            <div className="bg-red-50 border border-red-200 rounded-xl p-2">
               <Checkbox 
                 checked={mnemonicConfirmed} 
                 onChange={(e) => setMnemonicConfirmed(e.target.checked)}
               >
-                <span>
-                  <span className="font-semibold text-red-600">重要提示：</span>
-                  我已安全保存助记词，理解丢失助记词将无法恢复钱包
+                <span className='text-red-600 text-xs'>
+                  我已理解丢失助记词将无法恢复
                 </span>
               </Checkbox>
             </div>
