@@ -200,22 +200,53 @@ npm run dev
 
 ```
 ave-wallet/
-├── 🎨 UI层
-│   ├── components/         # React组件
-│   └── style.css          # 全局样式
-├── 🔧 服务层
-│   ├── services/          # 业务逻辑
-│   └── store/             # 状态管理
-├── 🌐 扩展层
-│   ├── background.ts      # 后台脚本
-│   ├── contents/          # 内容脚本
-│   └── popup.tsx          # 弹窗入口
-├── 📦 类型定义
-│   └── types/             # TypeScript类型
-└── 📝 配置层
-    ├── package.json       # 项目配置
-    ├── tsconfig.json      # TS配置
-    └── tailwind.config.js # 样式配置
+├── src/                          # 源代码目录
+│   ├── components/               # React组件
+│   │   ├── WelcomeScreen.tsx    # 欢迎界面
+│   │   ├── CreateWallet.tsx     # 创建钱包
+│   │   ├── ImportWallet.tsx     # 导入钱包
+│   │   ├── UnlockScreen.tsx     # 解锁界面
+│   │   ├── WalletDashboard.tsx  # 钱包主界面
+│   │   ├── SendTransaction.tsx  # 发送交易
+│   │   ├── Receive.tsx          # 接收界面
+│   │   ├── AccountManagement.tsx # 账户管理
+│   │   ├── NetworkSelector.tsx  # 网络选择器
+│   │   ├── TransactionList.tsx  # 交易列表
+│   │   └── WalletDebugger.tsx   # 调试工具
+│   ├── services/                # 服务层
+│   │   ├── walletService.ts     # 钱包服务
+│   │   ├── storageService.ts    # 存储服务
+│   │   ├── networkService.ts    # 网络服务
+│   │   └── rpcService.ts        # RPC服务
+│   ├── store/                   # 状态管理
+│   │   └── walletStore.ts       # 钱包状态
+│   ├── types/                   # 类型定义
+│   │   ├── wallet.ts            # 钱包类型
+│   │   ├── chrome.d.ts          # Chrome扩展类型
+│   │   └── global.d.ts          # 全局类型定义
+│   ├── utils/                   # 工具函数
+│   │   ├── cn.ts                # 样式合并工具
+│   │   └── i18n.ts              # 国际化
+│   ├── background.ts            # Background Script
+│   ├── popup.tsx                # Popup入口文件
+│   └── style.css                # 全局样式
+├── contents/                    # Content Scripts
+│   └── inject-provider.ts       # Web3 Provider注入
+├── assets/                      # 静态资源
+│   └── icon.png                 # 插件图标
+├── static/                      # 静态文件
+│   └── background/              # Background脚本
+├── doc/                         # 详细文档
+│   ├── API.md                   # API参考文档
+│   ├── DEMO_SCRIPT.md           # 演示脚本文档
+│   ├── DEPLOYMENT.md            # 部署指南
+│   ├── QUICKSTART.md            # 快速开始指南
+│   └── TESTING.md               # 测试指南
+├── package.json                 # 项目配置
+├── tsconfig.json                # TypeScript配置
+├── tailwind.config.js           # Tailwind配置
+├── postcss.config.js            # PostCSS配置
+└── README.md                    # 项目说明
 ```
 
 ## 🔧 开发命令
