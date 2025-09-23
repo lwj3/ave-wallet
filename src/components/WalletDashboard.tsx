@@ -3,6 +3,7 @@ import { useWalletStore } from '../store/walletStore';
 import { NetworkIndicator } from './NetworkSelector';
 import { Settings } from './Settings';
 import { Button, Dropdown, Menu, message } from 'antd';
+import type { MenuProps } from 'antd';
 import { SettingOutlined, LockOutlined, CopyOutlined, CheckOutlined, DownOutlined, SendOutlined, HistoryOutlined, UserOutlined, QrcodeOutlined } from '@ant-design/icons';
 import { useTranslation } from '../hooks/useTranslation';
 
@@ -10,27 +11,12 @@ export function WalletDashboard() {
   const { wallet, lockWallet, addAccount, switchAccount, settings, applyTheme, currentNetwork } = useWalletStore();
   const [showAccountMenu, setShowAccountMenu] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [showSettings, setShowSettings] = useState(false);
-  const [key, setKey] = useState(0); // 用于强制重新渲染
   const { t } = useTranslation();
-
   // 应用主题
   useEffect(() => {
     applyTheme(settings.theme);
   }, [settings.theme, applyTheme]);
 
-  // 监听语言切换事件
-  useEffect(() => {
-    const handleLanguageChange = () => {
-      // 强制重新渲染组件
-      setKey(prev => prev + 1);
-    };
-
-    window.addEventListener('languageChanged', handleLanguageChange);
-    return () => {
-      window.removeEventListener('languageChanged', handleLanguageChange);
-    };
-  }, []);
 
   if (!wallet) return null;
 
@@ -62,54 +48,58 @@ export function WalletDashboard() {
     return `${address.slice(0, 6)}...${address.slice(-4)}`;
   };
 
-  // 账户菜单
-  const accountMenu = (
-    <Menu className="min-w-[200px]">
-      {/* 账户列表 */}
-      {wallet.accounts.map((account, index) => (
-        <Menu.Item
-          key={index}
-          onClick={() => handleSwitchAccount(index)}
-          className={`${
-            index === wallet.currentAccountIndex
-              ? 'bg-blue-50 text-blue-700'
-              : 'text-gray-700'
-          }`}
-        >
+  // 账户菜单项
+  const accountMenuItems: MenuProps['items'] = [
+    // 账户列表
+    ...wallet.accounts.map((account, index) => ({
+      key: index.toString(),
+      label: (
+        <div>
           <div className="font-semibold mb-1">{account.name}</div>
           <div className="text-xs text-gray-500 font-mono">
             {formatAddress(account.address)}
           </div>
-        </Menu.Item>
-      ))}
-      
-      {/* 分隔线 */}
-      <Menu.Divider />
-      
-      {/* 账户管理按钮 */}
-      <Menu.Item 
-        onClick={() => {
-          setShowAccountMenu(false);
-          window.dispatchEvent(new CustomEvent('navigate', { detail: 'account' }));
-        }} 
-        className="text-blue-600 font-semibold"
-      >
-        🛠️ {t('dashboard.accountManagement')}
-      </Menu.Item>
-      
-      {/* 添加账户按钮 */}
-      <Menu.Item onClick={handleAddAccount} className="text-blue-600 font-semibold">
-        + {t('account.addAccount')}
-      </Menu.Item>
-    </Menu>
-  );
+        </div>
+      ),
+      onClick: () => handleSwitchAccount(index),
+    })),
+    
+    // 分隔线
+    {
+      type: 'divider' as const,
+    },
+    
+    // 账户管理按钮
+    {
+      key: 'account-management',
+      label: (
+        <span className="text-blue-600 font-semibold">
+          🛠️ {t('dashboard.accountManagement')}
+        </span>
+      ),
+      onClick: () => {
+        window.dispatchEvent(new CustomEvent('navigate', { detail: 'account' }));
+      },
+    },
+    
+    // 添加账户按钮
+    {
+      key: 'add-account',
+      label: (
+        <span className="text-blue-600 font-semibold">
+          + {t('account.addAccount')}
+        </span>
+      ),
+      onClick: handleAddAccount,
+    },
+  ];
 
   return (
-    <div className="w-full h-full bg-white font-sans" key={key}>
+    <div className="w-full h-full bg-white font-sans">
       {/* 头部导航 */}
       <div className="px-5 py-4 border-b border-gray-100 flex justify-between items-center bg-gradient-to-r from-blue-50 to-purple-50">
         <div className="relative">
-          <Dropdown overlay={accountMenu} trigger={['click']}>
+          <Dropdown menu={{ items: accountMenuItems }} trigger={['click']}>
             <Button className="btn-secondary py-2 px-4 text-sm">
               {currentAccount.name}
               <DownOutlined className="ml-2 text-xs" />
@@ -124,7 +114,9 @@ export function WalletDashboard() {
           
           {/* 设置按钮 */}
           <Button
-            onClick={() => setShowSettings(true)}
+            onClick={() => {
+              window.dispatchEvent(new CustomEvent('navigate', { detail: 'settings' }));
+            }}
             icon={<SettingOutlined />}
             type="text"
           />
@@ -221,13 +213,6 @@ export function WalletDashboard() {
       </div>
 
       {/* 设置面板 */}
-      {showSettings && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="w-full h-full bg-white overflow-auto">
-            <Settings onBack={() => setShowSettings(false)} />
-          </div>
-        </div>
-      )}
     </div>
   );
 }

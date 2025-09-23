@@ -155,6 +155,7 @@ const translations = {
     'settings.autoLockTime': '自动锁定时间 (分钟)',
     'settings.language': '语言',
     'settings.currency': '货币',
+    'settings.title': '设置',
     
     // CreateWallet.tsx
     'create.title': '创建钱包',
@@ -206,6 +207,7 @@ const translations = {
     'common.copied': '已复制',
     'common.minute': '分钟',
     'common.hour': '小时',
+    'common.back': '返回',
   },
   'en': {
     // WalletDashboard.tsx
@@ -362,6 +364,7 @@ const translations = {
     'settings.autoLockTime': 'Auto Lock Time (minutes)',
     'settings.language': 'Language',
     'settings.currency': 'Currency',
+    'settings.title': 'Settings',
     
     // CreateWallet.tsx
     'create.title': 'Create Wallet',
@@ -413,6 +416,7 @@ const translations = {
     'common.copied': 'Copied',
     'common.minute': 'minute',
     'common.hour': 'hour',
+    'common.back': 'Back',
   }
 } as const;
 

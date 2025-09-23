@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { useWalletStore } from '../store/walletStore';
 import { Button, Card, Switch, Select } from 'antd';
-import { CheckOutlined } from '@ant-design/icons';
+import { ArrowLeftOutlined, CheckOutlined } from '@ant-design/icons';
 import { useTranslation } from '../hooks/useTranslation';
 
 const { Option } = Select;
@@ -44,12 +44,14 @@ export function Settings({ onBack }: { onBack: () => void }) {
   return (
     <div className="w-full h-full bg-white font-sans">
       <div className="p-4">
-        <button 
-          onClick={onBack}
-          className="mb-4 text-blue-500 hover:text-blue-700 flex items-center"
-        >
-          <span>← {t('common.back')}</span>
-        </button>
+        <div className="flex items-center mb-6">
+          <Button
+            type="text"
+            icon={<ArrowLeftOutlined />}
+            onClick={onBack}
+          />
+          <h1 className="text-xl font-semibold ml-2">{t('settings.title')}</h1>
+        </div>
         
         <Card className="max-w-md mx-auto">
           <div className="p-2">

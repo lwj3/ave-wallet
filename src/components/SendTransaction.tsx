@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useReducer } from 'react';
 import { ArrowLeft, Send } from 'lucide-react';
 import { useWalletStore } from '~/store/walletStore';
 import { WalletService } from '~/services/walletService';
@@ -114,7 +114,7 @@ export function SendTransaction({ onBack }: SendTransactionProps) {
       message.success(t('send.transactionSent'));
       
       // 返回主界面
-      onBack();
+      window.dispatchEvent(new CustomEvent('backToDashboard'));
     } catch (error) {
       console.error('Transaction failed:', error);
       setError(t('send.transactionFailed'));

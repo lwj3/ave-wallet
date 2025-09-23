@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ArrowLeft, Copy, QrCode, Check } from 'lucide-react';
 import { useWalletStore } from '~/store/walletStore';
 import { Button, Card, message } from 'antd';

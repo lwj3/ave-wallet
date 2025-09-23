@@ -18,6 +18,11 @@ export function TransactionList({ onBack, limit = 10 }: TransactionListProps) {
   const [key, setKey] = useState(0); // 用于强制重新渲染
   const { t } = useTranslation();
 
+  const handleBack = () => {
+    // onBack();
+    window.dispatchEvent(new CustomEvent('backToDashboard'));
+  };
+
   // 监听语言切换事件
   useEffect(() => {
     const handleLanguageChange = () => {
@@ -121,7 +126,7 @@ export function TransactionList({ onBack, limit = 10 }: TransactionListProps) {
           <Button
             type="text"
             icon={<ArrowLeftOutlined />}
-            onClick={onBack}
+            onClick={handleBack}
           />
           <h1 className="text-xl font-semibold ml-2">{t('transactions.transactionDetails')}</h1>
         </div>
@@ -139,7 +144,7 @@ export function TransactionList({ onBack, limit = 10 }: TransactionListProps) {
         <Button
           type="text"
           icon={<ArrowLeftOutlined />}
-          onClick={onBack}
+          onClick={handleBack}
         />
         <h1 className="text-xl font-semibold ml-2">{t('transactions.transactionDetails')}</h1>
       </div>

@@ -10,12 +10,13 @@ import { AccountManagement } from './components/AccountManagement';
 import { SendTransaction } from './components/SendTransaction';
 import { Receive } from './components/Receive';
 import { TransactionList } from './components/TransactionList';
+import { Settings } from './components/Settings';
 import { useWalletStore } from './store/walletStore';
 import { StorageService } from './services/storageService';
 import { Button } from 'antd';
 import { BugOutlined, ArrowLeftOutlined } from '@ant-design/icons';
 
-type ViewType = 'welcome' | 'create' | 'import' | 'unlock' | 'dashboard' | 'debug' | 'account' | 'send' | 'receive' | 'transactions';
+type ViewType = 'welcome' | 'create' | 'import' | 'unlock' | 'dashboard' | 'debug' | 'account' | 'send' | 'receive' | 'transactions' | 'settings';
 
 function PopupApp() {
   const { isUnlocked, wallet, initializeWallet, settings, applyTheme } = useWalletStore();
@@ -107,6 +108,9 @@ function PopupApp() {
         
       case 'transactions':
         return <TransactionList onBack={() => setCurrentView('dashboard')} />
+        
+      case 'settings':
+        return <Settings onBack={() => setCurrentView('dashboard')} />;
         
       case 'create':
         return (
