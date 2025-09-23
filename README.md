@@ -22,8 +22,7 @@
 - [📚 API文档](#-api文档)
 - [🧪 测试](#-测试)
 - [🚢 部署](#-部署)
-- [🤝 贡献指南](#-贡献指南)
-- [📝 开源协议](#-开源协议)
+
 
 ## 🌟 特性
 
@@ -136,7 +135,7 @@ ave-wallet/
 ### 安装依赖
 ```bash
 # 克隆项目
-git clone <repository-url>
+git clone https://github.com/lwj3/ave-wallet
 cd ave-wallet
 
 # 安装依赖
@@ -494,39 +493,6 @@ openssl genrsa -out key.pem 2048
 # 打包扩展
 chrome --pack-extension=./build/chrome-mv3-prod --pack-extension-key=key.pem
 ```
-
-## 🤝 贡献指南
-
-### 开发流程
-1. **Fork项目**
-2. **创建功能分支**: `git checkout -b feature/amazing-feature`
-3. **提交更改**: `git commit -m 'Add amazing feature'`
-4. **推送分支**: `git push origin feature/amazing-feature`
-5. **提交Pull Request**
-
-### 代码贡献
-- 遵循现有代码风格
-- 添加必要的测试
-- 更新相关文档
-- 确保所有测试通过
-- 遵循提交规范
-
-### 问题报告
-使用GitHub Issues报告问题，请包含：
-- 问题描述
-- 复现步骤
-- 期望行为
-- 环境信息
-- 错误日志
-
-## 📄 变更日志
-
-### v1.0.0 (2024-01-XX)
-- ✨ 初始版本发布
-- ✨ 完整的钱包功能
-- ✨ Web3 Provider集成
-- ✨ EIP-1193标准兼容
-- ✨ 现代化UI设计
 
 ## 🙏 致谢
 

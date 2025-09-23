@@ -45,7 +45,6 @@
     "@radix-ui/react-select": "^2.0.0",
     "@radix-ui/react-tabs": "^1.0.4",
     "@radix-ui/react-toast": "^1.1.5",
-    "@tailwindcss/postcss": "^4.1.13",
     "bip39": "^3.1.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -69,8 +68,9 @@
     "@types/react": "^19.1.13",
     "@types/react-dom": "^19.1.9",
     "autoprefixer": "^10.4.21",
+    "jiti": "^1.21.0",
     "postcss": "^8.5.6",
-    "tailwindcss": "^4.1.13",
+    "postcss-import": "^16.1.1",
     "typescript": "^5.9.2"
   },
   "overrides": {
@@ -81,12 +81,14 @@
     "typed-array-buffer": "^1.0.0",
     "typed-array-byte-length": "^1.0.0",
     "typed-array-byte-offset": "^1.0.0",
-    "typed-array-length": "^1.0.0"
+    "typed-array-length": "^1.0.0",
+    "jiti": "^1.21.0"
   },
   "resolutions": {
     "math-intrinsics": "1.0.0",
     "get-intrinsic": "1.2.0",
-    "call-bind": "1.0.5"
+    "call-bind": "1.0.5",
+    "jiti": "^1.21.0"
   },
   "manifest": {
     "permissions": [
@@ -96,5 +98,8 @@
     "host_permissions": [
       "<all_urls>"
     ]
+  },
+  "plasmo": {
+    "tailwind": false
   }
 }
