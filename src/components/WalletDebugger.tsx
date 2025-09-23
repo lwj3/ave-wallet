@@ -11,6 +11,7 @@ import {
   CheckCircleOutlined,
   CloseCircleOutlined
 } from '@ant-design/icons';
+import { useTranslation } from '../hooks/useTranslation';
 
 /**
  * 钱包保存功能调试组件
@@ -29,6 +30,8 @@ export default function WalletDebugger() {
     lockWallet,
     initializeWallet
   } = useWalletStore();
+  
+  const { t } = useTranslation();
 
   const addLog = (message: string) => {
     const timestamp = new Date().toLocaleTimeString();
@@ -41,26 +44,26 @@ export default function WalletDebugger() {
 
   const testCreateWallet = async () => {
     if (!password) {
-      addLog('❌ 请输入密码');
+      addLog(`❌ ${t('debug.enterPassword')}`);
       return;
     }
 
     setIsLoading(true);
-    addLog('🚀 开始创建钱包测试...');
+    addLog(t('debug.startCreateWallet'));
 
     try {
       const result = await createWallet(password);
       
       if (result.success) {
-        addLog('✅ 钱包创建成功!');
-        addLog(`📝 助记词: ${result.mnemonic}`);
-        addLog(`🏠 钱包地址: ${wallet?.accounts[0]?.address}`);
-        addLog(`🔓 解锁状态: ${isUnlocked ? '已解锁' : '已锁定'}`);
+        addLog(t('debug.walletCreateSuccess'));
+        addLog(`${t('debug.mnemonic')}: ${result.mnemonic}`);
+        addLog(`${t('debug.walletAddressLabel')}: ${wallet?.accounts[0]?.address}`);
+        addLog(`${t('debug.unlockStatusLabel')}: ${isUnlocked ? t('debug.walletUnlocked') : t('debug.walletLocked')}`);
       } else {
-        addLog(`❌ 钱包创建失败: ${result.error}`);
+        addLog(`${t('debug.walletCreateFailed')}: ${result.error}`);
       }
     } catch (error) {
-      addLog(`❌ 创建钱包时发生错误: ${error instanceof Error ? error.message : String(error)}`);
+      addLog(`❌ ${t('common.error')}: ${error instanceof Error ? error.message : String(error)}`);
     } finally {
       setIsLoading(false);
     }
@@ -68,82 +71,82 @@ export default function WalletDebugger() {
 
   const testUnlockWallet = async () => {
     if (!password) {
-      addLog('❌ 请输入密码');
+      addLog(`❌ ${t('debug.enterPassword')}`);
       return;
     }
 
     setIsLoading(true);
-    addLog('🔓 开始解锁钱包测试...');
+    addLog(t('debug.walletUnlockSuccess'));
 
     try {
       const result = await unlockWallet(password);
       
       if (result.success) {
-        addLog('✅ 钱包解锁成功!');
-        addLog(`🏠 钱包地址: ${wallet?.accounts[0]?.address}`);
-        addLog(`🔓 解锁状态: ${isUnlocked ? '已解锁' : '已锁定'}`);
+        addLog(t('debug.walletUnlockSuccess'));
+        addLog(`${t('debug.walletAddressLabel')}: ${wallet?.accounts[0]?.address}`);
+        addLog(`${t('debug.unlockStatusLabel')}: ${isUnlocked ? t('debug.walletUnlocked') : t('debug.walletLocked')}`);
       } else {
-        addLog(`❌ 钱包解锁失败: ${result.error}`);
+        addLog(`${t('debug.walletUnlockFailed')}: ${result.error}`);
       }
     } catch (error) {
-      addLog(`❌ 解锁钱包时发生错误: ${error instanceof Error ? error.message : String(error)}`);
+      addLog(`❌ ${t('common.error')}: ${error instanceof Error ? error.message : String(error)}`);
     } finally {
       setIsLoading(false);
     }
   };
 
   const testLockWallet = () => {
-    addLog('🔒 锁定钱包...');
+    addLog(t('debug.lockWalletLabel'));
     lockWallet();
-    addLog(`🔓 解锁状态: ${isUnlocked ? '已解锁' : '已锁定'}`);
+    addLog(`${t('debug.unlockStatusLabel')}: ${isUnlocked ? t('debug.walletUnlocked') : t('debug.walletLocked')}`);
   };
 
   const testInitializeWallet = async () => {
     setIsLoading(true);
-    addLog('🔄 初始化钱包状态...');
+    addLog(t('debug.initializeWalletLabel'));
 
     try {
       await initializeWallet();
-      addLog('✅ 钱包初始化完成');
-      addLog(`🔓 解锁状态: ${isUnlocked ? '已解锁' : '已锁定'}`);
-      addLog(`💾 钱包数据: ${wallet ? '存在' : '不存在'}`);
+      addLog(t('debug.initializeSuccess'));
+      addLog(`${t('debug.unlockStatusLabel')}: ${isUnlocked ? t('debug.walletUnlocked') : t('debug.walletLocked')}`);
+      addLog(`${t('debug.walletData')}: ${wallet ? t('debug.exists') : t('debug.notExists')}`);
     } catch (error) {
-      addLog(`❌ 初始化失败: ${error instanceof Error ? error.message : String(error)}`);
+      addLog(`❌ ${t('common.error')}: ${error instanceof Error ? error.message : String(error)}`);
     } finally {
       setIsLoading(false);
     }
   };
 
   const testStoragePermissions = async () => {
-    addLog('🔍 检查存储权限...');
+    addLog(t('debug.storageCheck'));
 
     try {
       // 检查 chrome.storage API 是否可用
       if (typeof chrome !== 'undefined' && chrome.storage) {
-        addLog('✅ Chrome storage API 可用');
+        addLog(t('debug.storageAvailable'));
         
         // 测试存储权限
         await chrome.storage.local.set({ testKey: 'testValue' });
         const result = await chrome.storage.local.get(['testKey']);
         
         if (result.testKey === 'testValue') {
-          addLog('✅ 存储读写权限正常');
+          addLog(t('debug.storageReadWriteOk'));
           await chrome.storage.local.remove(['testKey']);
-          addLog('✅ 存储清理完成');
+          addLog(t('debug.storageCleanup'));
         } else {
-          addLog('❌ 存储读取失败');
+          addLog(t('debug.storageReadFailed'));
         }
       } else {
-        addLog('❌ Chrome storage API 不可用');
+        addLog(t('debug.storageUnavailable'));
       }
     } catch (error) {
-      addLog(`❌ 存储权限检查失败: ${error instanceof Error ? error.message : String(error)}`);
+      addLog(`❌ ${t('common.error')}: ${error instanceof Error ? error.message : String(error)}`);
     }
   };
 
   const runCompleteTest = async () => {
     clearLogs();
-    addLog('🧪 开始完整的钱包功能测试...');
+    addLog(t('debug.fullTestStart'));
     
     setIsLoading(true);
     
@@ -166,9 +169,9 @@ export default function WalletDebugger() {
       await new Promise(resolve => setTimeout(resolve, 500));
       await testUnlockWallet();
       
-      addLog('🎉 完整测试流程完成!');
+      addLog(t('debug.fullTestComplete'));
     } catch (error) {
-      addLog(`❌ 测试流程中断: ${error instanceof Error ? error.message : String(error)}`);
+      addLog(`❌ ${t('common.error')}: ${error instanceof Error ? error.message : String(error)}`);
     } finally {
       setIsLoading(false);
     }
@@ -179,16 +182,16 @@ export default function WalletDebugger() {
       <Card>
         <div className="p-6">
           <h2 className="text-xl font-bold text-blue-600 mb-4">
-            🧪 Ave Wallet 功能调试器
+            🧪 {t('debug.title')}
           </h2>
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-medium mb-2">测试密码:</label>
+              <label className="block text-sm font-medium mb-2">{t('debug.password')}:</label>
               <Input
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="输入测试密码"
+                placeholder={t('debug.password')}
                 className="w-full"
               />
             </div>
@@ -200,7 +203,7 @@ export default function WalletDebugger() {
                 type="primary"
                 icon={<PlusOutlined />}
               >
-                创建钱包
+                {t('debug.createWallet')}
               </Button>
               
               <Button 
@@ -209,7 +212,7 @@ export default function WalletDebugger() {
                 type="primary"
                 icon={<UnlockOutlined />}
               >
-                解锁钱包
+                {t('debug.unlockWallet')}
               </Button>
               
               <Button 
@@ -218,7 +221,7 @@ export default function WalletDebugger() {
                 type="default"
                 icon={<LockOutlined />}
               >
-                锁定钱包
+                {t('debug.lockWallet')}
               </Button>
               
               <Button 
@@ -227,7 +230,7 @@ export default function WalletDebugger() {
                 type="default"
                 icon={<ReloadOutlined />}
               >
-                初始化钱包
+                {t('debug.initializeWallet')}
               </Button>
               
               <Button 
@@ -236,7 +239,7 @@ export default function WalletDebugger() {
                 type="default"
                 icon={<DatabaseOutlined />}
               >
-                检查存储
+                {t('debug.checkStorage')}
               </Button>
               
               <Button 
@@ -244,7 +247,7 @@ export default function WalletDebugger() {
                 disabled={isLoading}
                 danger
               >
-                完整测试
+                {t('debug.fullTest')}
               </Button>
               
               <Button 
@@ -252,7 +255,7 @@ export default function WalletDebugger() {
                 disabled={isLoading}
                 icon={<ClearOutlined />}
               >
-                清除日志
+                {t('debug.clearLogs')}
               </Button>
             </div>
           </div>
@@ -261,33 +264,33 @@ export default function WalletDebugger() {
 
       <Card>
         <div className="p-6">
-          <h3 className="text-lg font-semibold mb-4">当前钱包状态</h3>
+          <h3 className="text-lg font-semibold mb-4">{t('debug.walletStatus')}</h3>
           <div className="grid grid-cols-2 gap-4 text-sm">
             <div>
-              <strong>解锁状态:</strong> 
+              <strong>{t('debug.unlockStatus')}:</strong> 
               <span className={`ml-2 ${isUnlocked ? 'text-green-600' : 'text-red-600'}`}>
-                {isUnlocked ? <><UnlockOutlined className="mr-1" />已解锁</> : <><LockOutlined className="mr-1" />已锁定</>}
+                {isUnlocked ? <><UnlockOutlined className="mr-1" />{t('debug.walletUnlocked')}</> : <><LockOutlined className="mr-1" />{t('debug.walletLocked')}</>}
               </span>
             </div>
             <div>
-              <strong>钱包数据:</strong> 
+              <strong>{t('debug.walletData')}:</strong> 
               <span className={`ml-2 ${wallet ? 'text-green-600' : 'text-gray-500'}`}>
-                {wallet ? <><CheckCircleOutlined className="mr-1" />存在</> : <><CloseCircleOutlined className="mr-1" />不存在</>}
+                {wallet ? <><CheckCircleOutlined className="mr-1" />{t('debug.exists')}</> : <><CloseCircleOutlined className="mr-1" />{t('debug.notExists')}</>}
               </span>
             </div>
             {wallet && (
               <>
                 <div>
-                  <strong>账户数量:</strong> 
+                  <strong>{t('debug.accountCount')}:</strong> 
                   <span className="ml-2">{wallet.accounts?.length || 0}</span>
                 </div>
                 <div>
-                  <strong>当前账户:</strong> 
+                  <strong>{t('debug.currentAccount')}:</strong> 
                   <span className="ml-2">{wallet.currentAccountIndex + 1}</span>
                 </div>
                 {wallet.accounts?.[0]?.address && (
                   <div className="col-span-2">
-                    <strong>钱包地址:</strong> 
+                    <strong>{t('debug.walletAddress')}:</strong> 
                     <code className="ml-2 text-xs bg-gray-100 px-2 py-1 rounded">
                       {wallet.accounts[0].address}
                     </code>
@@ -301,10 +304,10 @@ export default function WalletDebugger() {
 
       <Card>
         <div className="p-6">
-          <h3 className="text-lg font-semibold mb-4">测试日志</h3>
+          <h3 className="text-lg font-semibold mb-4">{t('debug.title')}</h3>
           <div className="bg-gray-900 text-green-400 p-4 rounded-lg font-mono text-sm h-64 overflow-y-auto">
             {testResults.length === 0 ? (
-              <div className="text-gray-500">等待测试开始...</div>
+              <div className="text-gray-500">{t('debug.testInProgress')}</div>
             ) : (
               testResults.map((log, index) => (
                 <div key={index} className="mb-1">
@@ -313,7 +316,7 @@ export default function WalletDebugger() {
               ))
             )}
             {isLoading && (
-              <div className="text-yellow-400 animate-pulse">正在处理...</div>
+              <div className="text-yellow-400 animate-pulse">{t('debug.testInProgress')}</div>
             )}
           </div>
         </div>

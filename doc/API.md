@@ -10,7 +10,7 @@
 创建新的钱包
 
 ```typescript
-static createWallet(): { mnemonic: string; wallet: Wallet }
+static async createWallet(): Promise<{ mnemonic: string; wallet: Wallet }>
 ```
 
 **返回值:**
@@ -21,7 +21,7 @@ static createWallet(): { mnemonic: string; wallet: Wallet }
 从助记词创建钱包
 
 ```typescript
-static createWalletFromMnemonic(mnemonic: string): Wallet
+static async createWalletFromMnemonic(mnemonic: string): Promise<Wallet>
 ```
 
 **参数:**
@@ -43,13 +43,26 @@ static validateMnemonic(mnemonic: string): boolean
 **返回值:**
 - `boolean`: 助记词是否有效
 
+#### `importFromPrivateKey(privateKey: string)`
+从私钥导入账户
+
+```typescript
+static async importFromPrivateKey(privateKey: string): Promise<Account>
+```
+
+**参数:**
+- `privateKey`: 私钥字符串
+
+**返回值:**
+- `Account`: 导入的账户对象
+
 ### 账户管理
 
 #### `addAccount(wallet: Wallet)`
 添加新账户到钱包
 
 ```typescript
-static addAccount(wallet: Wallet): Wallet
+static async addAccount(wallet: Wallet): Promise<Wallet>
 ```
 
 **参数:**
@@ -58,18 +71,77 @@ static addAccount(wallet: Wallet): Wallet
 **返回值:**
 - `Wallet`: 更新后的钱包对象
 
-#### `importFromPrivateKey(privateKey: string)`
-从私钥导入账户
+### 交易处理
+
+#### `signTransaction(privateKey: string, transaction: any)`
+签名交易
 
 ```typescript
-static importFromPrivateKey(privateKey: string): Account
+static async signTransaction(privateKey: string, transaction: any): Promise<string>
 ```
 
 **参数:**
-- `privateKey`: 私钥字符串
+- `privateKey`: 账户私钥
+- `transaction`: 交易数据
 
 **返回值:**
-- `Account`: 导入的账户对象
+- `string`: 签名后的交易数据
+
+#### `signMessage(privateKey: string, message: string)`
+签名消息
+
+```typescript
+static async signMessage(privateKey: string, message: string): Promise<string>
+```
+
+**参数:**
+- `privateKey`: 账户私钥
+- `message`: 待签名的消息
+
+**返回值:**
+- `string`: 签名结果
+
+#### `signTypedData(privateKey: string, typedData: any)`
+签名类型化数据 (EIP-712)
+
+```typescript
+static async signTypedData(privateKey: string, typedData: any): Promise<string>
+```
+
+**参数:**
+- `privateKey`: 账户私钥
+- `typedData`: EIP-712类型化数据
+
+**返回值:**
+- `string`: 签名结果
+
+#### `getBalance(address: string, rpcUrl: string)`
+获取账户余额
+
+```typescript
+static async getBalance(address: string, rpcUrl: string): Promise<string>
+```
+
+**参数:**
+- `address`: 账户地址
+- `rpcUrl`: RPC节点URL
+
+**返回值:**
+- `string`: 账户余额（wei单位）
+
+#### `sendTransaction(signedTx: string, rpcUrl: string)`
+发送已签名交易
+
+```typescript
+static async sendTransaction(signedTx: string, rpcUrl: string): Promise<string>
+```
+
+**参数:**
+- `signedTx`: 已签名的交易数据
+- `rpcUrl`: RPC节点URL
+
+**返回值:**
+- `string`: 交易哈希
 
 ---
 
@@ -101,6 +173,26 @@ static async getWalletData(): Promise<string | null>
 
 **返回值:**
 - `string | null`: 加密的钱包数据或null
+
+#### `saveSettings(settings: object)`
+保存用户设置
+
+```typescript
+static async saveSettings(settings: object): Promise<void>
+```
+
+**参数:**
+- `settings`: 用户设置对象
+
+#### `getSettings()`
+获取用户设置
+
+```typescript
+static async getSettings(): Promise<object | null>
+```
+
+**返回值:**
+- `object | null`: 用户设置或null
 
 ### 加密解密
 
@@ -150,6 +242,15 @@ function useWalletStore(): {
   wallet: Wallet | null;
   currentNetwork: Network;
   transactions: Transaction[];
+  tokens: Token[];
+  settings: {
+    currency: string;
+    language: string;
+    showTestnets: boolean;
+    autoLock: boolean;
+    autoLockTime: number;
+    theme: 'light' | 'dark' | 'system';
+  };
   
   // 方法
   initializeWallet: () => Promise<void>;
@@ -157,10 +258,13 @@ function useWalletStore(): {
   importWallet: (mnemonic: string, password: string) => Promise<{success: boolean; error?: string}>;
   unlockWallet: (password: string) => Promise<{success: boolean; error?: string}>;
   lockWallet: () => void;
-  addAccount: () => void;
+  addAccount: () => Promise<void>;
   switchAccount: (index: number) => void;
   switchNetwork: (network: Network) => Promise<void>;
   addTransaction: (transaction: Transaction) => void;
+  updateSettings: (newSettings: Partial<Settings>) => void;
+  toggleTheme: () => void;
+  applyTheme: (theme: 'light' | 'dark' | 'system') => void;
 }
 ```
 
@@ -169,6 +273,8 @@ function useWalletStore(): {
 - `wallet`: 钱包对象或null
 - `currentNetwork`: 当前网络
 - `transactions`: 交易记录数组
+- `tokens`: 代币列表
+- `settings`: 用户设置
 - `initializeWallet()`: 初始化钱包
 - `createWallet()`: 创建新钱包
 - `importWallet()`: 导入钱包
@@ -178,6 +284,9 @@ function useWalletStore(): {
 - `switchAccount()`: 切换账户
 - `switchNetwork()`: 切换网络
 - `addTransaction()`: 添加交易记录
+- `updateSettings()`: 更新设置
+- `toggleTheme()`: 切换主题
+- `applyTheme()`: 应用主题
 
 ### 使用示例
 
@@ -189,7 +298,10 @@ function WalletManager() {
     isUnlocked, 
     wallet, 
     createWallet, 
-    unlockWallet 
+    unlockWallet,
+    settings,
+    updateSettings,
+    toggleTheme
   } = useWalletStore();
 
   const handleCreateWallet = async () => {
@@ -199,8 +311,16 @@ function WalletManager() {
     }
   };
 
+  const handleToggleTheme = () => {
+    toggleTheme();
+  };
+
   return (
     <div>
+      <button onClick={handleToggleTheme}>
+        切换主题 (当前: {settings.theme})
+      </button>
+      
       {!wallet ? (
         <button onClick={handleCreateWallet}>创建钱包</button>
       ) : !isUnlocked ? (
@@ -261,6 +381,7 @@ interface Network {
     symbol: string;
     decimals: number;
   };
+  testnet?: boolean;
 }
 ```
 
@@ -270,6 +391,31 @@ interface Network {
 - `rpcUrl`: RPC节点URL
 - `blockExplorerUrl`: 区块浏览器URL
 - `nativeCurrency`: 原生代币信息
+- `testnet`: 是否为测试网络（可选）
+
+### Token
+```typescript
+interface Token {
+  address: string;
+  symbol: string;
+  name: string;
+  decimals: number;
+  balance?: string;
+  price?: number;
+  chainId: number;
+  logoUri?: string;
+}
+```
+
+**属性说明:**
+- `address`: 代币合约地址
+- `symbol`: 代币符号
+- `name`: 代币名称
+- `decimals`: 代币精度
+- `balance`: 代币余额（可选）
+- `price`: 代币价格（可选）
+- `chainId`: 链ID
+- `logoUri`: 代币Logo URI（可选）
 
 ### Transaction
 ```typescript
@@ -280,8 +426,11 @@ interface Transaction {
   value: string;
   gasPrice: string;
   gasLimit: string;
+  nonce: number;
+  data?: string;
   timestamp: number;
   status: 'pending' | 'confirmed' | 'failed';
+  chainId: number;
 }
 ```
 
@@ -292,8 +441,30 @@ interface Transaction {
 - `value`: 交易金额
 - `gasPrice`: Gas价格
 - `gasLimit`: Gas限制
+- `nonce`: 交易序号
+- `data`: 交易数据（可选）
 - `timestamp`: 时间戳
 - `status`: 交易状态
+- `chainId`: 链ID
+
+### WalletState
+```typescript
+interface WalletState {
+  isUnlocked: boolean;
+  wallet: Wallet | null;
+  currentNetwork: Network;
+  transactions: Transaction[];
+  tokens: Token[];
+  settings: {
+    currency: string;
+    language: string;
+    showTestnets: boolean;
+    autoLock: boolean;
+    autoLockTime: number;
+    theme: 'light' | 'dark' | 'system';
+  };
+}
+```
 
 ---
 
@@ -310,6 +481,9 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
       break;
     case "SIGN_TRANSACTION":
       // 处理交易签名
+      break;
+    case "SIGN_MESSAGE":
+      // 处理消息签名
       break;
   }
 });
@@ -345,6 +519,8 @@ window.ethereum = {
 - `WALLET_LOCKED`: 钱包已锁定
 - `INSUFFICIENT_FUNDS`: 余额不足
 - `NETWORK_ERROR`: 网络错误
+- `TRANSACTION_FAILED`: 交易失败
+- `SIGNATURE_FAILED`: 签名失败
 
 ### 错误处理示例
 
@@ -357,6 +533,13 @@ try {
   console.log('钱包创建成功');
 } catch (error) {
   console.error('创建钱包失败:', error.message);
+  
+  // 根据错误类型显示不同提示
+  if (error.message.includes('INVALID_MNEMONIC')) {
+    alert('助记词无效');
+  } else if (error.message.includes('WRONG_PASSWORD')) {
+    alert('密码错误');
+  }
 }
 ```
 
@@ -364,6 +547,7 @@ try {
 - 始终使用try/catch处理异步操作
 - 向用户显示友好的错误信息
 - 记录详细的错误日志用于调试
+- 根据错误类型提供相应的解决方案
 
 ---
 
@@ -388,3 +572,4 @@ try {
 - 响应式设计
 - 一致的UI风格
 - 无障碍访问支持
+- 支持深色/浅色主题切换

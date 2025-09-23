@@ -41,7 +41,7 @@ npm run dev
 
 4. 点击"加载已解压的扩展程序"
 
-5. 选择项目目录下的 `build/chrome-mv3-dev` 文件夹
+5. 选择项目目录下的 `build/chrome-mv3-prod` 文件夹
 
 6. 扩展程序安装成功！点击浏览器工具栏中的钱包图标即可使用
 
@@ -73,6 +73,8 @@ npm run dev
 - **网络切换**: 支持以太坊、Polygon、BSC等
 - **DApp连接**: 与去中心化应用交互
 - **交易历史**: 查看历史交易记录
+- **代币管理**: 查看和管理ERC-20代币
+- **主题切换**: 支持深色/浅色主题
 
 ### 6. 开发调试
 
@@ -90,10 +92,11 @@ npm run dev
 - **扩展无法加载**: 确保选择了正确的build目录
 - **密码忘记**: 需要重新导入钱包（请妥善保管助记词）
 - **助记词丢失**: 无法恢复钱包，请务必备份助记词
+- **网络连接失败**: 检查RPC节点配置
 
 ### 7. 下一步
 
-- 查看 [README.md](./README.md) 了解详细功能
+- 查看 [README.md](../README.md) 了解详细功能
 - 阅读 [API.md](./API.md) 了解开发接口
 - 查看 [DEPLOYMENT.md](./DEPLOYMENT.md) 了解部署方法
 - 阅读 [TESTING.md](./TESTING.md) 了解测试方法
@@ -106,6 +109,7 @@ npm run dev
 4. 连接 [Uniswap](https://app.uniswap.org) 等DApp测试兼容性
 5. 测试账户切换功能
 6. 验证网络切换功能
+7. 测试主题切换功能
 
 ---
 
@@ -115,10 +119,11 @@ npm run dev
 
 ### 🎨 现代化UI
 - 基于Ant Design组件库
-- UnoCSS样式系统
+- TailwindCSS样式系统
 - 响应式设计
 - 玻璃态效果设计
 - 流畅动画效果
+- 深色/浅色主题支持
 
 ### 🔒 企业级安全
 - AES-256加密
@@ -126,6 +131,7 @@ npm run dev
 - 本地数据存储
 - 安全的交易签名
 - 私钥隔离保护
+- OKX SDK集成
 
 ### 🌐 完整Web3支持
 - EIP-1193标准兼容
@@ -133,6 +139,7 @@ npm run dev
 - DApp无缝连接
 - 交易确认流程
 - 消息签名支持
+- 类型化数据签名(EIP-712)
 
 ### ⚡ 开发者友好
 - TypeScript类型安全
@@ -148,10 +155,13 @@ npm run dev
 | Plasmo | v0.90.5 | 浏览器扩展框架 |
 | React | v18.3.1 | UI框架 |
 | TypeScript | v5.9.2 | 类型系统 |
-| UnoCSS | v66.5.2 | 样式框架 |
+| TailwindCSS | v3.4.17 | 样式框架 |
+| Ant Design | v5.27.4 | 组件库 |
 | OKX SDK | v1.1.6 | 钱包SDK |
+| ethers.js | v6.15.0 | 以太坊库 |
 | crypto-js | v4.2.0 | 加密库 |
 | Lucide React | v0.544.0 | 图标库 |
+| Zustand | v4.5.2 | 状态管理 |
 
 ## 📱 功能清单
 
@@ -167,6 +177,8 @@ npm run dev
 - [x] 安全存储
 - [x] 账户切换
 - [x] 地址复制
+- [x] 主题切换
+- [x] 设置管理
 
 ### 🔄 进行中功能
 - [ ] 代币管理 (ERC-20)
@@ -198,10 +210,12 @@ ave-wallet/
 │   ├── background.ts      # 后台脚本
 │   ├── contents/          # 内容脚本
 │   └── popup.tsx          # 弹窗入口
+├── 📦 类型定义
+│   └── types/             # TypeScript类型
 └── 📝 配置层
     ├── package.json       # 项目配置
     ├── tsconfig.json      # TS配置
-    └── uno.config.ts # 样式配置
+    └── tailwind.config.js # 样式配置
 ```
 
 ## 🔧 开发命令
@@ -236,6 +250,16 @@ npm run lint
 npm run format
 # 或使用 yarn
 # yarn format
+
+# 📊 类型检查
+npm run type-check
+# 或使用 yarn
+# yarn type-check
+
+# 🧹 清理缓存
+npm run clean
+# 或使用 yarn
+# yarn clean
 ```
 
 ## 🌟 使用示例
@@ -271,6 +295,15 @@ const signature = await window.ethereum.request({
 });
 ```
 
+### 签名类型化数据
+```javascript
+// 签名EIP-712类型化数据
+const signature = await window.ethereum.request({
+  method: 'eth_signTypedData_v4',
+  params: [account, JSON.stringify(typedData)]
+});
+```
+
 ### 切换网络
 ```javascript
 // 切换到Polygon网络
@@ -296,7 +329,7 @@ npm run dev
 - 检查Chrome版本 >= 88
 - 确保开启开发者模式
 - 检查build目录是否存在
-- 确保选择了正确的build目录 (chrome-mv3-dev)
+- 确保选择了正确的build目录 (chrome-mv3-prod)
 
 #### 3. Web3连接失败
 - 检查网络连接
@@ -314,6 +347,11 @@ npm run dev
 - 检查助记词拼写
 - 确保单词间用空格分隔
 - 验证助记词数量（12或24个单词）
+
+#### 6. 主题不生效
+- 检查系统主题设置
+- 确认CSS变量正确配置
+- 查看TailwindCSS配置
 
 ### 调试技巧
 ```bash
@@ -334,8 +372,9 @@ chrome://extensions -> 钱包扩展 -> 详细信息 -> 检查视图
 ### 官方文档
 - [Plasmo文档](https://docs.plasmo.com/)
 - [Ant Design文档](https://ant.design/docs/react/introduce)
-- [UnoCSS文档](https://unocss.dev/)
+- [TailwindCSS文档](https://tailwindcss.com/docs)
 - [OKX Wallet SDK文档](https://github.com/okx/js-wallet-sdk)
+- [ethers.js文档](https://docs.ethers.io/)
 - [crypto-js文档](https://github.com/brix/crypto-js)
 
 ### 扩展学习
@@ -343,6 +382,7 @@ chrome://extensions -> 钱包扩展 -> 详细信息 -> 检查视图
 - [Web3开发教程](https://ethereum.org/developers/)
 - [TypeScript最佳实践](https://typescript-eslint.io/)
 - [EIP-1193标准](https://eips.ethereum.org/EIPS/eip-1193)
+- [EIP-712标准](https://eips.ethereum.org/EIPS/eip-712)
 
 ## 🤝 社区支持
 

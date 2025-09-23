@@ -2,15 +2,34 @@ import React, { useState, useEffect } from 'react';
 import { Transaction } from '../types/wallet';
 import { useWalletStore } from '../store/walletStore';
 import { RpcService } from '../services/rpcService';
+import { useTranslation } from '../hooks/useTranslation';
+import { Button } from 'antd';
+import { CopyOutlined, CheckOutlined, ArrowLeftOutlined } from '@ant-design/icons';
 
 interface TransactionListProps {
   limit?: number;
+  onBack: () => void;
 }
 
-export function TransactionList({ limit = 10 }: TransactionListProps) {
+export function TransactionList({ onBack, limit = 10 }: TransactionListProps) {
   const { wallet, currentNetwork, transactions } = useWalletStore();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
+  const [key, setKey] = useState(0); // 用于强制重新渲染
+  const { t } = useTranslation();
+
+  // 监听语言切换事件
+  useEffect(() => {
+    const handleLanguageChange = () => {
+      // 强制重新渲染组件
+      setKey(prev => prev + 1);
+    };
+
+    window.addEventListener('languageChanged', handleLanguageChange);
+    return () => {
+      window.removeEventListener('languageChanged', handleLanguageChange);
+    };
+  }, []);
 
   const currentAccount = wallet?.accounts[wallet.currentAccountIndex];
 
@@ -28,13 +47,13 @@ export function TransactionList({ limit = 10 }: TransactionListProps) {
     const diffDays = diffMs / (1000 * 60 * 60 * 24);
 
     if (diffHours < 1) {
-      return '刚刚';
+      return t('transactions.justNow');
     } else if (diffHours < 24) {
-      return `${Math.floor(diffHours)} 小时前`;
+      return `${Math.floor(diffHours)} ${t('transactions.hoursAgo')}`;
     } else if (diffDays < 7) {
-      return `${Math.floor(diffDays)} 天前`;
+      return `${Math.floor(diffDays)} ${t('transactions.daysAgo')}`;
     } else {
-      return date.toLocaleDateString('zh-CN');
+      return date.toLocaleDateString();
     }
   };
 
@@ -42,7 +61,7 @@ export function TransactionList({ limit = 10 }: TransactionListProps) {
   const formatAmount = (value: string, symbol: string = 'ETH') => {
     const amount = RpcService.formatBalance(value);
     const numAmount = parseFloat(amount);
-    
+
     if (numAmount === 0) return '0';
     if (numAmount < 0.0001) return '< 0.0001';
     if (numAmount < 1) return numAmount.toFixed(6);
@@ -97,20 +116,39 @@ export function TransactionList({ limit = 10 }: TransactionListProps) {
 
   if (displayTransactions.length === 0) {
     return (
-      <div className="text-center py-10 px-5 text-gray-500">
+      <div className="text-center py-4 px-5 text-gray-500" key={key}>
+        <div className="flex items-center mb-6">
+          <Button
+            type="text"
+            icon={<ArrowLeftOutlined />}
+            onClick={onBack}
+          />
+          <h1 className="text-xl font-semibold ml-2">{t('transactions.transactionDetails')}</h1>
+        </div>
+
         <div className="text-5xl mb-4">📝</div>
-        <p className="text-base mb-2 font-medium">暂无交易记录</p>
-        <p className="text-sm text-gray-400">您的交易记录将在这里显示</p>
+        <p className="text-base mb-2 font-medium">{t('transactions.noTransactions')}</p>
+        <p className="text-sm text-gray-400">{t('transactions.noTransactionsDesc')}</p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-3">
+    <div key={key}>
+      <div className="flex items-center mb-4">
+        <Button
+          type="text"
+          icon={<ArrowLeftOutlined />}
+          onClick={onBack}
+        />
+        <h1 className="text-xl font-semibold ml-2">{t('transactions.transactionDetails')}</h1>
+      </div>
+      <div className="flex items-center mb-6">
+      </div>
       {displayTransactions.map((transaction) => {
         const type = getTransactionType(transaction);
         const isOutgoing = type === 'sent';
-        
+
         return (
           <div
             key={transaction.hash}
@@ -122,33 +160,32 @@ export function TransactionList({ limit = 10 }: TransactionListProps) {
               <div className="flex items-center space-x-3">
                 {/* 方向图标 */}
                 <div
-                  className={`w-10 h-10 rounded-full flex items-center justify-center text-lg ${
-                    isOutgoing
-                      ? 'bg-red-50 text-red-600'
-                      : 'bg-green-50 text-green-600'
-                  }`}
+                  className={`w-10 h-10 rounded-full flex items-center justify-center text-lg ${isOutgoing
+                    ? 'bg-red-50 text-red-600'
+                    : 'bg-green-50 text-green-600'
+                    }`}
                 >
                   {isOutgoing ? '↗️' : '↙️'}
                 </div>
-                
+
                 {/* 交易详情 */}
                 <div className="flex-1">
                   <div className="flex items-center space-x-2">
                     <span className="font-medium text-gray-900">
-                      {isOutgoing ? '发送' : '接收'}
+                      {isOutgoing ? t('transactions.sent') : t('transactions.received')}
                     </span>
                     <span className={`text-xs ${getStatusColor(transaction.status)}`}>
                       {getStatusIcon(transaction.status)}
                     </span>
                   </div>
-                  
+
                   <div className="text-sm text-gray-500 mt-1">
-                    {isOutgoing ? '至' : '来自'}{' '}
+                    {isOutgoing ? t('transactions.to') : t('transactions.from')}{' '}
                     <span className="font-mono">
                       {formatAddress(isOutgoing ? transaction.to : transaction.from)}
                     </span>
                   </div>
-                  
+
                   <div className="text-xs text-gray-400 mt-1">
                     {formatTime(transaction.timestamp)}
                   </div>
@@ -158,17 +195,16 @@ export function TransactionList({ limit = 10 }: TransactionListProps) {
               {/* 金额 */}
               <div className="text-right">
                 <div
-                  className={`font-semibold ${
-                    isOutgoing ? 'text-red-600' : 'text-green-600'
-                  }`}
+                  className={`font-semibold ${isOutgoing ? 'text-red-600' : 'text-green-600'
+                    }`}
                 >
                   {isOutgoing ? '-' : '+'}
                   {formatAmount(transaction.value)} {currentNetwork.nativeCurrency.symbol}
                 </div>
-                
+
                 {transaction.status === 'pending' && (
                   <div className="text-xs text-yellow-600 mt-1">
-                    处理中...
+                    {t('transactions.processing')}
                   </div>
                 )}
               </div>
@@ -178,7 +214,7 @@ export function TransactionList({ limit = 10 }: TransactionListProps) {
             {isOutgoing && (
               <div className="mt-3 pt-3 border-t border-gray-100">
                 <div className="flex justify-between items-center text-xs text-gray-500">
-                  <span>网络费用</span>
+                  <span>{t('transactions.networkFee')}</span>
                   <span>
                     {formatAmount(
                       (BigInt(transaction.gasPrice) * BigInt(transaction.gasLimit)).toString()
@@ -194,7 +230,7 @@ export function TransactionList({ limit = 10 }: TransactionListProps) {
       {/* 查看更多按钮 */}
       {transactions.length > limit && (
         <button className="btn-ghost w-full py-3 text-blue-600 hover:text-blue-700">
-          查看更多交易
+          {t('transactions.viewMore')}
         </button>
       )}
     </div>
@@ -209,6 +245,7 @@ interface TransactionDetailProps {
 
 export function TransactionDetail({ transaction, onClose }: TransactionDetailProps) {
   const { currentNetwork } = useWalletStore();
+  const { t } = useTranslation();
 
   if (!transaction) return null;
 
@@ -230,7 +267,7 @@ export function TransactionDetail({ transaction, onClose }: TransactionDetailPro
       <div className="card-modern max-w-md w-full max-h-[80vh] overflow-y-auto">
         {/* 标题栏 */}
         <div className="flex items-center justify-between mb-6">
-          <h3 className="text-lg font-bold text-gray-800">交易详情</h3>
+          <h3 className="text-lg font-bold text-gray-800">{t('transactions.transactionDetails')}</h3>
           <button
             onClick={onClose}
             className="btn-icon text-gray-500 hover:text-gray-700"
@@ -242,76 +279,76 @@ export function TransactionDetail({ transaction, onClose }: TransactionDetailPro
         {/* 交易状态 */}
         <div className="text-center mb-6">
           <div className="text-4xl mb-2">
-            {transaction.status === 'confirmed' ? '✅' : 
-             transaction.status === 'pending' ? '⏳' : '❌'}
+            {transaction.status === 'confirmed' ? '✅' :
+              transaction.status === 'pending' ? '⏳' : '❌'}
           </div>
           <div className="text-lg font-semibold text-gray-800">
-            {transaction.status === 'confirmed' ? '交易成功' :
-             transaction.status === 'pending' ? '交易处理中' : '交易失败'}
+            {transaction.status === 'confirmed' ? t('transactions.transactionSuccess') :
+              transaction.status === 'pending' ? t('transactions.transactionProcessing') : t('transactions.transactionFailed')}
           </div>
         </div>
 
         {/* 交易信息 */}
         <div className="space-y-4">
           <DetailItem
-            label="交易哈希"
+            label={t('transactions.hash')}
             value={transaction.hash}
             copyable
             onCopy={() => copyToClipboard(transaction.hash)}
           />
-          
+
           <DetailItem
-            label="状态"
+            label={t('transactions.status')}
             value={
-              transaction.status === 'confirmed' ? '已确认' :
-              transaction.status === 'pending' ? '处理中' : '失败'
+              transaction.status === 'confirmed' ? t('transactions.confirmed') :
+                transaction.status === 'pending' ? t('transactions.pending') : t('transactions.failed')
             }
           />
-          
+
           <DetailItem
-            label="金额"
+            label={t('transactions.amount')}
             value={`${formatAmount(transaction.value)} ${currentNetwork.nativeCurrency.symbol}`}
           />
-          
+
           <DetailItem
-            label="发送方"
+            label={t('transactions.sender')}
             value={transaction.from}
             copyable
             onCopy={() => copyToClipboard(transaction.from)}
           />
-          
+
           <DetailItem
-            label="接收方"
+            label={t('transactions.receiver')}
             value={transaction.to}
             copyable
             onCopy={() => copyToClipboard(transaction.to)}
           />
-          
+
           <DetailItem
-            label="网络费用"
+            label={t('transactions.networkFee')}
             value={`${formatAmount(
               (BigInt(transaction.gasPrice) * BigInt(transaction.gasLimit)).toString()
             )} ${currentNetwork.nativeCurrency.symbol}`}
           />
-          
+
           <DetailItem
-            label="Gas 价格"
+            label={t('transactions.gasPrice')}
             value={`${parseInt(transaction.gasPrice, 16)} Gwei`}
           />
-          
+
           <DetailItem
-            label="Gas 限制"
+            label={t('transactions.gasLimit')}
             value={parseInt(transaction.gasLimit, 16).toLocaleString()}
           />
-          
+
           <DetailItem
-            label="Nonce"
+            label={t('transactions.nonce')}
             value={transaction.nonce.toString()}
           />
-          
+
           <DetailItem
-            label="时间"
-            value={new Date(transaction.timestamp).toLocaleString('zh-CN')}
+            label={t('transactions.time')}
+            value={new Date(transaction.timestamp).toLocaleString()}
           />
         </div>
 
@@ -325,7 +362,7 @@ export function TransactionDetail({ transaction, onClose }: TransactionDetailPro
             }}
             className="btn-primary w-full"
           >
-            在区块浏览器中查看
+            {t('transactions.viewInExplorer')}
           </button>
         </div>
       </div>

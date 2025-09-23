@@ -32,6 +32,7 @@ class WalletStore {
   };
 
   private listeners: Array<(state: WalletState) => void> = [];
+  private walletPassword: string | null = null; // 用于保存钱包密码
 
   /**
    * 订阅状态变化
@@ -59,7 +60,8 @@ class WalletStore {
     
     // 保存设置到存储
     if (newState.settings) {
-      StorageService.saveSettings(newState.settings);
+      const updatedSettings = { ...this.state.settings };
+      StorageService.saveSettings(updatedSettings);
     }
   }
 
@@ -95,6 +97,9 @@ class WalletStore {
       console.log('开始创建钱包...');
       const { mnemonic, wallet } = await WalletService.createWallet();
       console.log('钱包创建成功，开始保存...');
+      
+      // 保存密码用于后续操作
+      this.walletPassword = password;
       
       // 加密并保存钱包
       const walletData = JSON.stringify(wallet);
@@ -136,6 +141,9 @@ class WalletStore {
 
       const wallet = await WalletService.createWalletFromMnemonic(mnemonic);
       
+      // 保存密码用于后续操作
+      this.walletPassword = password;
+      
       // 加密并保存钱包
       const walletData = JSON.stringify(wallet);
       const encryptedData = StorageService.encrypt(walletData, password);
@@ -171,6 +179,9 @@ class WalletStore {
         return { success: false, error: '密码错误' };
       }
 
+      // 保存密码用于后续操作
+      this.walletPassword = password;
+      
       const wallet = JSON.parse(walletData) as Wallet;
       this.setState({ 
         isUnlocked: true, 
@@ -192,16 +203,25 @@ class WalletStore {
       isUnlocked: false,
       wallet: null 
     });
+    // 清除保存的密码
+    this.walletPassword = null;
   }
 
   /**
    * 添加新账户
    */
   async addAccount(): Promise<void> {
-    if (this.state.wallet) {
+    if (this.state.wallet && this.walletPassword) {
       const updatedWallet = await WalletService.addAccount(this.state.wallet);
       this.setState({ wallet: updatedWallet });
-      // 这里应该保存到存储
+      
+      // 将更新后的钱包数据保存到存储中
+      const walletData = JSON.stringify(updatedWallet);
+      const encryptedData = StorageService.encrypt(walletData, this.walletPassword);
+      await StorageService.saveWalletData(encryptedData);
+    } else if (!this.walletPassword) {
+      console.error('无法添加账户：未保存钱包密码');
+      throw new Error('无法添加账户：需要解锁钱包');
     }
   }
 
@@ -215,6 +235,13 @@ class WalletStore {
         currentAccountIndex: accountIndex
       };
       this.setState({ wallet: updatedWallet });
+      
+      // 保存更新后的钱包数据
+      if (this.walletPassword) {
+        const walletData = JSON.stringify(updatedWallet);
+        const encryptedData = StorageService.encrypt(walletData, this.walletPassword);
+        StorageService.saveWalletData(encryptedData);
+      }
     }
   }
 

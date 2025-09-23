@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useWalletStore } from '../store/walletStore';
 import { Button, Card, Input, message } from 'antd';
 import { LockOutlined, KeyOutlined } from '@ant-design/icons';
+import { useTranslation } from '../hooks/useTranslation';
 
 interface UnlockScreenProps {
   onForgotPassword?: () => void;
@@ -13,6 +14,21 @@ export function UnlockScreen({ onForgotPassword, onUnlockSuccess }: UnlockScreen
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
+  const [key, setKey] = useState(0); // 用于强制重新渲染
+  const { t } = useTranslation();
+
+  // 监听语言切换事件
+  useEffect(() => {
+    const handleLanguageChange = () => {
+      // 强制重新渲染组件
+      setKey(prev => prev + 1);
+    };
+
+    window.addEventListener('languageChanged', handleLanguageChange);
+    return () => {
+      window.removeEventListener('languageChanged', handleLanguageChange);
+    };
+  }, []);
 
   // 监听解锁状态变化
   useEffect(() => {
@@ -29,7 +45,7 @@ export function UnlockScreen({ onForgotPassword, onUnlockSuccess }: UnlockScreen
 
   const handleUnlock = async () => {
     if (!password) {
-      setError('请输入密码');
+      setError(t('unlock.enterPassword'));
       return;
     }
 
@@ -45,13 +61,13 @@ export function UnlockScreen({ onForgotPassword, onUnlockSuccess }: UnlockScreen
         // 解锁成功，状态变化会通过 useEffect 触发回调
         console.log('解锁成功，等待状态更新');
       } else {
-        setError(result.error || '密码错误');
+        setError(result.error || t('unlock.wrongPassword'));
         // 解锁失败，重置loading状态
         setIsLoading(false);
       }
     } catch (err) {
       console.error('解锁钱包时发生错误:', err);
-      setError('解锁钱包时发生错误');
+      setError(t('common.error'));
       // 解锁出错，重置loading状态
       setIsLoading(false);
     }
@@ -68,7 +84,7 @@ export function UnlockScreen({ onForgotPassword, onUnlockSuccess }: UnlockScreen
   };
 
   return (
-    <div className="w-full h-full gradient-primary p-6 flex flex-col justify-center items-center font-sans">
+    <div className="w-full h-full gradient-primary p-6 flex flex-col justify-center items-center font-sans" key={key}>
       <Card 
         className="w-full max-w-sm glass-effect border-0 shadow-xl bg-white/80 backdrop-blur-xl"
         style={{ borderRadius: '0.75rem' }}
@@ -84,12 +100,12 @@ export function UnlockScreen({ onForgotPassword, onUnlockSuccess }: UnlockScreen
           
           {/* 标题 */}
           <h2 className="text-3xl font-bold text-gray-800 mb-2">
-            解锁钱包
+            {t('unlock.title')}
           </h2>
           
           {/* 描述 */}
           <p className="text-base text-gray-600 mb-6">
-            请输入您的密码来解锁 Ave Wallet
+            {t('unlock.enterPassword')}
           </p>
         </div>
         
@@ -101,7 +117,7 @@ export function UnlockScreen({ onForgotPassword, onUnlockSuccess }: UnlockScreen
               value={password}
               onChange={handleInputChange}
               onPressEnter={handleKeyPress}
-              placeholder="输入密码"
+              placeholder={t('unlock.passwordPlaceholder')}
               autoFocus={true}
               status={error ? 'error' : ''}
               size="large"
@@ -133,7 +149,7 @@ export function UnlockScreen({ onForgotPassword, onUnlockSuccess }: UnlockScreen
             style={{ borderRadius: '0.75rem' }}
           >
             <LockOutlined className="mr-2" />
-            {isLoading ? '解锁中...' : '解锁'}
+            {isLoading ? t('unlock.unlocking') : t('unlock.unlock')}
           </Button>
 
           {/* 忘记密码链接 */}
@@ -142,7 +158,7 @@ export function UnlockScreen({ onForgotPassword, onUnlockSuccess }: UnlockScreen
             onClick={onForgotPassword}
             className="w-full p-3 text-sm cursor-pointer transition-colors duration-200"
           >
-            忘记密码？
+            {t('unlock.forgotPassword')}
           </Button>
         </div>
       </Card>

@@ -108,7 +108,7 @@ Firefox使用manifest v2，需要适配：
 
 #### 启用代码压缩
 ```javascript
-// plasmo.config.js
+// plasmo.config.js (如果需要自定义配置)
 export default {
   build: {
     minify: true,
@@ -119,7 +119,7 @@ export default {
 
 #### 移除开发代码
 ```typescript
-// 移除console.log
+// 在生产环境中移除console.log
 if (process.env.NODE_ENV !== 'development') {
   console.log = () => {};
 }
@@ -167,6 +167,9 @@ export class SecureStorage {
   "permissions": [
     "storage",
     "activeTab"
+  ],
+  "host_permissions": [
+    "<all_urls>"
   ]
 }
 ```
@@ -422,6 +425,7 @@ Ave Wallet使用MIT许可证：
 - 初始版本发布
 - 基础钱包功能
 - DApp集成支持
+- 主题切换功能
 ```
 
 ### 4. 社区建设

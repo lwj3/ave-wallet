@@ -6,6 +6,7 @@ import { RpcService } from '~/services/rpcService';
 import { ethers } from 'ethers';
 import { Button, Card, Input, message } from 'antd';
 import { ArrowLeftOutlined, SendOutlined } from '@ant-design/icons';
+import { useTranslation } from '../hooks/useTranslation';
 
 interface SendTransactionProps {
   onBack: () => void;
@@ -22,11 +23,12 @@ export function SendTransaction({ onBack }: SendTransactionProps) {
   const [error, setError] = useState('');
 
   const { wallet, currentNetwork } = useWalletStore();
+  const { t } = useTranslation();
   const currentAccount = wallet?.accounts[wallet?.currentAccountIndex || 0];
 
   const handleEstimateGas = async () => {
     if (!recipient || !amount || !currentAccount) {
-      setError('请填写完整信息');
+      setError(t('send.fillAllFields'));
       return;
     }
 
@@ -36,7 +38,7 @@ export function SendTransaction({ onBack }: SendTransactionProps) {
     try {
       // 验证地址格式
       if (!ethers.isAddress(recipient)) {
-        throw new Error('无效的以太坊地址');
+        throw new Error(t('send.invalidAddress'));
       }
 
       // 估算gas费用
@@ -60,7 +62,7 @@ export function SendTransaction({ onBack }: SendTransactionProps) {
       
     } catch (error) {
       console.error('Gas estimation failed:', error);
-      setError('Gas估算失败，请检查网络连接');
+      setError(t('send.gasEstimationFailed'));
     } finally {
       setIsEstimating(false);
     }
@@ -68,7 +70,7 @@ export function SendTransaction({ onBack }: SendTransactionProps) {
 
   const handleSendTransaction = async () => {
     if (!recipient || !amount || !gasLimit || !gasPrice || !currentAccount) {
-      setError('请完成gas估算');
+      setError(t('send.completeGasEstimation'));
       return;
     }
 
@@ -109,14 +111,14 @@ export function SendTransaction({ onBack }: SendTransactionProps) {
 
       // 这里应该调用store的方法添加交易
       console.log('Transaction sent:', transactionRecord);
-      message.success('交易发送成功');
+      message.success(t('send.transactionSent'));
       
       // 返回主界面
       onBack();
     } catch (error) {
       console.error('Transaction failed:', error);
-      setError('交易发送失败');
-      message.error('交易发送失败');
+      setError(t('send.transactionFailed'));
+      message.error(t('send.transactionFailed'));
     } finally {
       setIsSending(false);
     }
@@ -130,7 +132,7 @@ export function SendTransaction({ onBack }: SendTransactionProps) {
           icon={<ArrowLeftOutlined />} 
           onClick={onBack}
         />
-        <h1 className="text-xl font-semibold ml-2">发送 {currentNetwork.nativeCurrency.symbol}</h1>
+        <h1 className="text-xl font-semibold ml-2">{t('send.title')} {currentNetwork.nativeCurrency.symbol}</h1>
       </div>
 
       <div className="space-y-4 flex-1">
@@ -138,7 +140,7 @@ export function SendTransaction({ onBack }: SendTransactionProps) {
         <Card>
           <div className="p-4">
             <div className="text-center">
-              <div className="text-sm text-gray-500">可用余额</div>
+              <div className="text-sm text-gray-500">{t('send.balance')}</div>
               <div className="text-2xl font-bold">
                 {currentAccount?.balance || '0'} {currentNetwork.nativeCurrency.symbol}
               </div>
@@ -148,17 +150,17 @@ export function SendTransaction({ onBack }: SendTransactionProps) {
 
         {/* 收款地址 */}
         <div className="space-y-2">
-          <label className="text-sm font-medium">收款地址</label>
+          <label className="text-sm font-medium">{t('send.recipient')}</label>
           <Input
             value={recipient}
             onChange={(e) => setRecipient(e.target.value)}
-            placeholder="输入以太坊地址"
+            placeholder={t('send.recipient')}
           />
         </div>
 
         {/* 发送金额 */}
         <div className="space-y-2">
-          <label className="text-sm font-medium">金额</label>
+          <label className="text-sm font-medium">{t('send.amount')}</label>
           <div className="relative">
             <Input
               type="number"
@@ -176,11 +178,11 @@ export function SendTransaction({ onBack }: SendTransactionProps) {
         {/* Gas费用设置 */}
         <Card>
           <div className="p-4">
-            <h3 className="text-sm font-semibold mb-3">Gas费用</h3>
+            <h3 className="text-sm font-semibold mb-3">{t('send.gasFee')}</h3>
             <div className="space-y-3">
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="text-xs">Gas Limit</label>
+                  <label className="text-xs">{t('send.gasLimit')}</label>
                   <Input
                     value={gasLimit}
                     onChange={(e) => setGasLimit(e.target.value)}
@@ -188,7 +190,7 @@ export function SendTransaction({ onBack }: SendTransactionProps) {
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs">Gas Price (Gwei)</label>
+                  <label className="text-xs">{t('send.gasPrice')}</label>
                   <Input
                     value={gasPrice ? ethers.formatUnits(gasPrice, 'gwei') : ''}
                     onChange={(e) => {
@@ -209,12 +211,12 @@ export function SendTransaction({ onBack }: SendTransactionProps) {
                 disabled={isEstimating || !recipient || !amount}
                 className="w-full"
               >
-                {isEstimating ? '估算中...' : '估算Gas费用'}
+                {isEstimating ? t('send.estimateGasInProgress') : t('send.estimateGas')}
               </Button>
 
               {estimatedFee && (
                 <div className="text-center p-2 bg-gray-100 rounded">
-                  <div className="text-xs text-gray-500">预估费用</div>
+                  <div className="text-xs text-gray-500">{t('send.estimatedFee')}</div>
                   <div className="font-medium">{estimatedFee} {currentNetwork.nativeCurrency.symbol}</div>
                 </div>
               )}
@@ -239,11 +241,11 @@ export function SendTransaction({ onBack }: SendTransactionProps) {
         size="large"
       >
         {isSending ? (
-          '发送中...'
+          t('send.sending')
         ) : (
           <>
             <SendOutlined className="mr-2" />
-            发送交易
+            {t('send.sendTransaction')}
           </>
         )}
       </Button>

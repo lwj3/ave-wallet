@@ -3,18 +3,34 @@ import { useWalletStore } from '../store/walletStore';
 import { NetworkIndicator } from './NetworkSelector';
 import { Settings } from './Settings';
 import { Button, Dropdown, Menu, message } from 'antd';
-import { SettingOutlined, LockOutlined, CopyOutlined, CheckOutlined, DownOutlined, SendOutlined, HistoryOutlined, UserOutlined } from '@ant-design/icons';
+import { SettingOutlined, LockOutlined, CopyOutlined, CheckOutlined, DownOutlined, SendOutlined, HistoryOutlined, UserOutlined, QrcodeOutlined } from '@ant-design/icons';
+import { useTranslation } from '../hooks/useTranslation';
 
 export function WalletDashboard() {
-  const { wallet, lockWallet, addAccount, switchAccount, settings, applyTheme } = useWalletStore();
+  const { wallet, lockWallet, addAccount, switchAccount, settings, applyTheme, currentNetwork } = useWalletStore();
   const [showAccountMenu, setShowAccountMenu] = useState(false);
   const [copied, setCopied] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
+  const [key, setKey] = useState(0); // 用于强制重新渲染
+  const { t } = useTranslation();
 
   // 应用主题
   useEffect(() => {
     applyTheme(settings.theme);
   }, [settings.theme, applyTheme]);
+
+  // 监听语言切换事件
+  useEffect(() => {
+    const handleLanguageChange = () => {
+      // 强制重新渲染组件
+      setKey(prev => prev + 1);
+    };
+
+    window.addEventListener('languageChanged', handleLanguageChange);
+    return () => {
+      window.removeEventListener('languageChanged', handleLanguageChange);
+    };
+  }, []);
 
   if (!wallet) return null;
 
@@ -24,11 +40,11 @@ export function WalletDashboard() {
     try {
       await navigator.clipboard.writeText(currentAccount.address);
       setCopied(true);
-      message.success('地址已复制到剪贴板');
+      message.success(t('dashboard.copyAddress'));
       setTimeout(() => setCopied(false), 2000);
     } catch (err) {
       console.error('Failed to copy address:', err);
-      message.error('复制地址失败');
+      message.error(t('dashboard.copyFailed'));
     }
   };
 
@@ -70,15 +86,26 @@ export function WalletDashboard() {
       {/* 分隔线 */}
       <Menu.Divider />
       
+      {/* 账户管理按钮 */}
+      <Menu.Item 
+        onClick={() => {
+          setShowAccountMenu(false);
+          window.dispatchEvent(new CustomEvent('navigate', { detail: 'account' }));
+        }} 
+        className="text-blue-600 font-semibold"
+      >
+        🛠️ {t('dashboard.accountManagement')}
+      </Menu.Item>
+      
       {/* 添加账户按钮 */}
       <Menu.Item onClick={handleAddAccount} className="text-blue-600 font-semibold">
-        + 添加账户
+        + {t('account.addAccount')}
       </Menu.Item>
     </Menu>
   );
 
   return (
-    <div className="w-full h-full bg-white font-sans">
+    <div className="w-full h-full bg-white font-sans" key={key}>
       {/* 头部导航 */}
       <div className="px-5 py-4 border-b border-gray-100 flex justify-between items-center bg-gradient-to-r from-blue-50 to-purple-50">
         <div className="relative">
@@ -92,6 +119,9 @@ export function WalletDashboard() {
         
         {/* 右侧按钮组 */}
         <div className="flex items-center space-x-2">
+          {/* 网络选择器 */}
+          <NetworkIndicator />
+          
           {/* 设置按钮 */}
           <Button
             onClick={() => setShowSettings(true)}
@@ -113,10 +143,10 @@ export function WalletDashboard() {
         {/* 账户信息 */}
         <div className="text-center mb-8">
           <div className="card-modern bg-gradient-to-br from-blue-50 to-purple-50 border-0 mb-4 slide-up">
-            <div className="text-sm text-gray-500 mb-2">余额</div>
+            <div className="text-sm text-gray-500 mb-2">{t('dashboard.balance')}</div>
             <div className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent mb-2">
               {currentAccount.balance || '0'}
-              <span className="text-lg ml-2 text-gray-500">ETH</span>
+              <span className="text-lg ml-2 text-gray-500">{currentNetwork.nativeCurrency.symbol}</span>
             </div>
           </div>
           
@@ -135,7 +165,7 @@ export function WalletDashboard() {
           
           {copied && (
             <div className="text-xs text-green-600 mt-1 fade-in">
-              地址已复制
+              {t('common.copied')}
             </div>
           )}
         </div>
@@ -152,16 +182,16 @@ export function WalletDashboard() {
               window.dispatchEvent(new CustomEvent('navigate', { detail: 'send' }));
             }}
           >
-            发送
+            {t('dashboard.send')}
           </Button>
           <Button 
             className="flex-1"
-            icon={<UserOutlined />}
+            icon={<QrcodeOutlined />}
             onClick={() => {
-              window.dispatchEvent(new CustomEvent('navigate', { detail: 'account' }));
+              window.dispatchEvent(new CustomEvent('navigate', { detail: 'receive' }));
             }}
           >
-            账户
+            {t('dashboard.receive')}
           </Button>
         </div>
 
@@ -170,7 +200,7 @@ export function WalletDashboard() {
           <div className="flex justify-between items-center mb-4">
             <h3 className="text-lg font-bold text-gray-800 flex items-center">
               <span className="w-2 h-2 bg-blue-500 rounded-full mr-2"></span>
-              交易历史
+              {t('dashboard.transactionHistory')}
             </h3>
             <Button 
               type="link" 
@@ -179,13 +209,13 @@ export function WalletDashboard() {
                 window.dispatchEvent(new CustomEvent('navigate', { detail: 'transactions' }));
               }}
             >
-              查看全部
+              {t('dashboard.viewAll')}
             </Button>
           </div>
           <div className="card-modern border-dashed border-2 border-gray-200 text-center py-10 px-5 text-gray-500">
             <div className="text-5xl mb-4">📝</div>
-            <p className="text-base mb-2 font-medium">暂无交易记录</p>
-            <p className="text-sm text-gray-400">您的交易记录将在这里显示</p>
+            <p className="text-base mb-2 font-medium">{t('dashboard.noTransactions')}</p>
+            <p className="text-sm text-gray-400">{t('dashboard.noTransactionsDesc')}</p>
           </div>
         </div>
       </div>
@@ -194,19 +224,7 @@ export function WalletDashboard() {
       {showSettings && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
           <div className="w-full h-full bg-white overflow-auto">
-            <div className="p-4">
-              <div className="flex justify-between items-center mb-6">
-                <h2 className="text-xl font-bold">设置</h2>
-                <Button
-                  onClick={() => setShowSettings(false)}
-                  type="text"
-                  className="btn-icon text-gray-500 hover:text-gray-700"
-                >
-                  ✕
-                </Button>
-              </div>
-              <Settings />
-            </div>
+            <Settings onBack={() => setShowSettings(false)} />
           </div>
         </div>
       )}

@@ -1,7 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useWalletStore } from '../store/walletStore';
 import { Button, Card, Input, Checkbox, message } from 'antd';
 import { LockOutlined, KeyOutlined, SafetyOutlined } from '@ant-design/icons';
+import { useTranslation } from '../hooks/useTranslation';
+import type { CheckboxChangeEvent } from 'antd/es/checkbox';
 
 interface CreateWalletProps {
   onBack?: () => void;
@@ -18,15 +20,30 @@ export function CreateWallet({ onBack, onSuccess, onWalletCreated }: CreateWalle
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const [mnemonicConfirmed, setMnemonicConfirmed] = useState(false);
+  const [key, setKey] = useState(0); // 用于强制重新渲染
+  const { t } = useTranslation();
+
+  // 监听语言切换事件
+  useEffect(() => {
+    const handleLanguageChange = () => {
+      // 强制重新渲染组件
+      setKey(prev => prev + 1);
+    };
+
+    window.addEventListener('languageChanged', handleLanguageChange);
+    return () => {
+      window.removeEventListener('languageChanged', handleLanguageChange);
+    };
+  }, []);
 
   const handleCreateWallet = async () => {
     if (password !== confirmPassword) {
-      setError('密码不匹配');
+      setError(t('create.passwordMismatch'));
       return;
     }
     
     if (password.length < 8) {
-      setError('密码长度至少8位');
+      setError(t('create.passwordMinLength'));
       return;
     }
 
@@ -42,10 +59,10 @@ export function CreateWallet({ onBack, onSuccess, onWalletCreated }: CreateWalle
           onSuccess(result.mnemonic);
         }
       } else {
-        setError(result.error || '创建钱包失败');
+        setError(result.error || t('common.error'));
       }
     } catch (err) {
-      setError('创建钱包时发生错误');
+      setError(t('common.error'));
     } finally {
       setIsLoading(false);
     }
@@ -62,7 +79,7 @@ export function CreateWallet({ onBack, onSuccess, onWalletCreated }: CreateWalle
 
   if (step === 'password') {
     return (
-      <div className="flex flex-col items-center justify-center min-h-full p-6 gradient-primary font-sans w-full h-full bg-white  p-6 font-sans">
+      <div className="flex flex-col items-center justify-center min-h-full p-6 gradient-primary font-sans w-full h-full bg-white  p-6 font-sans" key={key}>
         <Card 
           className="w-full max-w-md mx-auto shadow-lg"
           style={{ borderRadius: '0.75rem' }}
@@ -75,37 +92,37 @@ export function CreateWallet({ onBack, onSuccess, onWalletCreated }: CreateWalle
               className="mr-2"
             />
             <h1 className="text-xl font-bold text-gray-800">
-              创建新钱包
+              {t('create.title')}
             </h1>
           </div>
           
           <p className="text-gray-600 mb-6">
-            请设置一个安全的密码来保护您的钱包
+            {t('create.setPassword')}
           </p>
           
           <div className="space-y-6">
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-2">
-                设置密码
+                {t('create.setPassword')}
               </label>
               <Input
                 type="password"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="请输入密码（至少8位）"
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
+                placeholder={t('create.passwordRequired')}
                 size="large"
                 prefix={<KeyOutlined />}
               />
             </div>
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-2">
-                确认密码
+                {t('create.confirmPassword')}
               </label>
               <Input
                 type="password"
                 value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="请再次输入密码"
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setConfirmPassword(e.target.value)}
+                placeholder={t('create.confirmPassword')}
                 size="large"
                 prefix={<KeyOutlined />}
               />
@@ -133,7 +150,7 @@ export function CreateWallet({ onBack, onSuccess, onWalletCreated }: CreateWalle
               style={{ borderRadius: '0.75rem' }}
             >
               <LockOutlined className="mr-2" />
-              {isLoading ? '创建中...' : '创建钱包'}
+              {isLoading ? t('create.creating') : t('create.createWallet')}
             </Button>
           </div>
         </Card>
@@ -145,7 +162,7 @@ export function CreateWallet({ onBack, onSuccess, onWalletCreated }: CreateWalle
     const words = mnemonic.split(' ');
     
     return (
-      <div className="w-full h-full bg-white p-6 font-sans overflow-auto">
+      <div className="w-full h-full bg-white p-6 font-sans overflow-auto" key={key}>
         <Card 
           className="w-full max-w-md mx-auto shadow-lg"
           style={{ borderRadius: '0.75rem' }}
@@ -153,10 +170,10 @@ export function CreateWallet({ onBack, onSuccess, onWalletCreated }: CreateWalle
           <div className="text-center">
   
             <h1 className="text-xl font-bold text-gray-800 mb-2">
-              保存助记词
+              {t('create.confirmMnemonic')}
             </h1>
             <p className="text-gray-600 text-xs">
-              请安全保存以下助记词，它是恢复钱包的唯一方式
+              {t('create.mnemonicDesc')}
             </p>
           </div>
           
@@ -181,12 +198,18 @@ export function CreateWallet({ onBack, onSuccess, onWalletCreated }: CreateWalle
             <div className="bg-red-50 border border-red-200 rounded-xl p-2">
               <Checkbox 
                 checked={mnemonicConfirmed} 
-                onChange={(e) => setMnemonicConfirmed(e.target.checked)}
+                onChange={(e: CheckboxChangeEvent) => setMnemonicConfirmed(e.target.checked)}
               >
                 <span className='text-red-600 text-xs'>
-                  我已理解丢失助记词将无法恢复
+                  {t('create.mnemonicWarning')}
                 </span>
               </Checkbox>
+            </div>
+            
+            <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-3">
+              <p className="text-yellow-700 text-xs">
+                {t('create.mnemonicConfirm')}
+              </p>
             </div>
           </div>
           
@@ -199,7 +222,7 @@ export function CreateWallet({ onBack, onSuccess, onWalletCreated }: CreateWalle
               className="w-full py-6 text-base font-semibold rounded-xl"
               style={{ borderRadius: '0.75rem' }}
             >
-              完成
+              {t('common.confirm')}
             </Button>
           </div>
         </Card>

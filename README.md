@@ -22,6 +22,7 @@
 - [📚 API文档](#-api文档)
 - [🧪 测试](#-测试)
 - [🚢 部署](#-部署)
+- [📖 详细文档](#-详细文档)
 
 
 ## 🌟 特性
@@ -56,17 +57,19 @@
 - **[TypeScript](https://www.typescriptlang.org/)** `v5.9.2` - 类型安全的JavaScript
 
 ### UI和样式
-- **[UnoCSS](https://unocss.dev/)** `v66.5.2` - 原子化CSS引擎
-- **[Ant Design](https://ant.design/)** - 高质量React组件库
-- **[Lucide React](https://lucide.dev/)** - 图标库
-- **[Glass UI](https://ui.glass/)** - 玻璃态效果组件
+- **[TailwindCSS](https://tailwindcss.com/)** `v3.4.17` - 实用优先的CSS框架
+- **[Ant Design](https://ant.design/)** `v5.27.4` - 高质量React组件库
+- **[Lucide React](https://lucide.dev/)** `v0.544.0` - 图标库
 
 ### 区块链和加密
-- **[OKX JS Wallet SDK](https://github.com/okx/js-wallet-sdk)** - 专业的钱包SDK
+- **[@okxweb3/coin-ethereum](https://github.com/okx/js-wallet-sdk)** - OKX Ethereum钱包SDK
+- **[@okxweb3/crypto-lib](https://github.com/okx/js-wallet-sdk)** - OKX加密库
 - **[crypto-js](https://cryptojs.gitbook.io/)** - 加密库
+- **[bip39](https://github.com/bitcoinjs/bip39)** - 助记词生成和验证
+- **[ethers.js](https://docs.ethers.io/)** `v6.15.0` - 以太坊JavaScript库
 
 ### 状态管理
-- **[React State](https://react.dev/)** - 基于React的状态管理
+- **[Zustand](https://github.com/pmndrs/zustand)** `v4.5.2` - 轻量级状态管理库
 
 ### 开发工具
 - **[PostCSS](https://postcss.org/)** - CSS处理工具
@@ -111,9 +114,15 @@ ave-wallet/
 │   └── icon.png                 # 插件图标
 ├── static/                       # 静态文件
 │   └── background/              # Background脚本
+├── doc/                         # 详细文档
+│   ├── API.md                  # API参考文档
+│   ├── DEMO_SCRIPT.md          # 演示脚本文档
+│   ├── DEPLOYMENT.md           # 部署指南
+│   ├── QUICKSTART.md           # 快速开始指南
+│   └── TESTING.md              # 测试指南
 ├── package.json                  # 项目配置
 ├── tsconfig.json                # TypeScript配置
-├── uno.config.ts                # UnoCSS配置
+├── tailwind.config.js           # Tailwind配置
 ├── postcss.config.js            # PostCSS配置
 └── README.md                    # 项目说明
 ```
@@ -192,67 +201,41 @@ npm run package
 
 ## 🔧 配置说明
 
-### UnoCSS配置
-``javascript
-// uno.config.ts
-import { defineConfig } from 'unocss'
-
-export default defineConfig({
-  // 开启预设
-  presets: [
-    // 默认预设，包含常用的工具类
-    require('@unocss/preset-uno').default(),
-    // 属性化模式预设
-    require('@unocss/preset-attributify').default(),
-    // 图标预设
-    require('@unocss/preset-icons').default({
-      scale: 1.2,
-      warn: true,
-    }),
+### TailwindCSS配置
+```javascript
+// tailwind.config.js
+module.exports = {
+  content: [
+    "./src/**/*.{js,jsx,ts,tsx}",
   ],
-  
-  // 自定义主题
   theme: {
-    colors: {
-      border: 'hsl(var(--border))',
-      background: 'hsl(var(--background))',
-      foreground: 'hsl(var(--foreground))',
-      primary: {
-        DEFAULT: 'hsl(var(--primary))',
-        foreground: 'hsl(var(--primary-foreground))',
+    extend: {
+      colors: {
+        border: "hsl(var(--border))",
+        background: "hsl(var(--background))",
+        foreground: "hsl(var(--foreground))",
+        primary: {
+          DEFAULT: "hsl(var(--primary))",
+          foreground: "hsl(var(--primary-foreground))",
+        },
+        secondary: {
+          DEFAULT: "hsl(var(--secondary))",
+          foreground: "hsl(var(--secondary-foreground))",
+        },
+        muted: {
+          DEFAULT: "hsl(var(--muted))",
+          foreground: "hsl(var(--muted-foreground))",
+        },
       },
-      secondary: {
-        DEFAULT: 'hsl(var(--secondary))',
-        foreground: 'hsl(var(--secondary-foreground))',
+      borderRadius: {
+        lg: "var(--radius)",
+        md: "calc(var(--radius) - 2px)",
+        sm: "calc(var(--radius) - 4px)",
       },
-      muted: {
-        DEFAULT: 'hsl(var(--muted))',
-        foreground: 'hsl(var(--muted-foreground))',
-      },
-      accent: {
-        DEFAULT: 'hsl(var(--accent))',
-        foreground: 'hsl(var(--accent-foreground))',
-      },
-      destructive: {
-        DEFAULT: 'hsl(var(--destructive))',
-        foreground: 'hsl(var(--destructive-foreground))',
-      },
-      success: {
-        DEFAULT: 'hsl(var(--success))',
-        foreground: 'hsl(var(--success-foreground))',
-      },
-      warning: {
-        DEFAULT: 'hsl(var(--warning))',
-        foreground: 'hsl(var(--warning-foreground))',
-      },
-    },
-    borderRadius: {
-      lg: 'var(--radius)',
-      md: 'calc(var(--radius) - 2px)',
-      sm: 'calc(var(--radius) - 4px)',
     },
   },
-})
+  plugins: [],
+}
 ```
 
 ### PostCSS配置
@@ -260,7 +243,7 @@ export default defineConfig({
 // postcss.config.js
 module.exports = {
   plugins: [
-    require('@unocss/postcss').default,
+    require('tailwindcss'),
     require('autoprefixer')
   ]
 }
@@ -269,7 +252,7 @@ module.exports = {
 ### Plasmo配置
 Plasmo会自动处理大部分配置，但你可以在 `package.json` 中自定义：
 
-``json
+```json
 {
   "scripts": {
     "dev": "plasmo dev",
@@ -284,7 +267,7 @@ Plasmo会自动处理大部分配置，但你可以在 `package.json` 中自定�
 ### TypeScript配置
 项目使用严格的TypeScript配置，支持路径映射：
 
-``json
+```json
 {
   "compilerOptions": {
     "strict": true,
@@ -354,7 +337,7 @@ Plasmo会自动处理大部分配置，但你可以在 `package.json` 中自定�
 ### Provider API
 钱包实现了完整的EIP-1193 Provider API：
 
-``javascript
+```
 // 连接钱包
 await window.ethereum.request({ method: 'eth_requestAccounts' });
 
@@ -373,6 +356,12 @@ await window.ethereum.request({
   method: 'personal_sign',
   params: [message, address]
 });
+
+// 签名类型化数据
+await window.ethereum.request({
+  method: 'eth_signTypedData_v4',
+  params: [address, typedData]
+});
 ```
 
 ### 支持的方法
@@ -388,7 +377,7 @@ await window.ethereum.request({
 - `eth_getBalance` - 获取账户余额
 
 ### 事件系统
-``javascript
+```
 // 监听账户变化
 window.ethereum.on('accountsChanged', (accounts) => {
   console.log('账户已切换:', accounts);
@@ -410,7 +399,7 @@ window.ethereum.on('connect', (connectInfo) => {
 ### WalletService
 钱包核心服务类，提供所有钱包相关功能：
 
-```typescript
+```
 class WalletService {
   // 生成助记词
   generateMnemonic(): string
@@ -441,7 +430,7 @@ class WalletService {
 ### StorageService
 安全存储服务，管理本地数据：
 
-```typescript
+```
 class StorageService {
   // 保存加密钱包
   saveEncryptedWallet(encryptedWallet: string): Promise<void>
@@ -463,7 +452,7 @@ class StorageService {
 ### WalletStore
 React状态管理store：
 
-```typescript
+```
 interface WalletStore {
   // 状态
   isUnlocked: boolean
@@ -484,7 +473,7 @@ interface WalletStore {
 ## 🧪 测试
 
 ### 运行测试
-```bash
+```
 # 运行所有测试
 npm test
 # 或使用 yarn
@@ -536,7 +525,7 @@ tests/
    - 提交审核
 
 ### 自签名发布
-```bash
+```
 # 生成私钥
 openssl genrsa -out key.pem 2048
 
@@ -544,12 +533,21 @@ openssl genrsa -out key.pem 2048
 chrome --pack-extension=./build/chrome-mv3-prod --pack-extension-key=key.pem
 ```
 
+## 📖 详细文档
+
+为了更好地了解和使用Ave Wallet，我们提供了以下详细的文档：
+
+- [📘 API参考文档](./doc/API.md) - 详细的API说明和使用示例
+- [🎬 演示脚本](./doc/DEMO_SCRIPT.md) - 完整的功能演示流程和脚本
+- [🚀 部署指南](./doc/DEPLOYMENT.md) - 详细的部署和发布步骤
+- [⚡ 快速开始指南](./doc/QUICKSTART.md) - 5分钟快速上手教程
+- [🧪 测试指南](./doc/TESTING.md) - 完整的测试流程和检查清单
+
 ## 🙏 致谢
 
-感谢以下优秀的开源项目：
+以下开源项目：
 - [Plasmo](https://plasmo.com/) - 现代化扩展开发框架
 - [Ant Design](https://ant.design/) - 优雅的React组件库
 - [TailwindCSS](https://tailwindcss.com/) - 实用的CSS框架
 - [OKX JS Wallet SDK](https://github.com/okx/js-wallet-sdk) - 专业的钱包SDK
 - [crypto-js](https://github.com/brix/crypto-js) - JavaScript加密库
-

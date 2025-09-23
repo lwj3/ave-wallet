@@ -8,13 +8,14 @@ import { WalletDashboard } from './components/WalletDashboard';
 import WalletDebugger from './components/WalletDebugger';
 import { AccountManagement } from './components/AccountManagement';
 import { SendTransaction } from './components/SendTransaction';
+import { Receive } from './components/Receive';
 import { TransactionList } from './components/TransactionList';
 import { useWalletStore } from './store/walletStore';
 import { StorageService } from './services/storageService';
 import { Button } from 'antd';
 import { BugOutlined, ArrowLeftOutlined } from '@ant-design/icons';
 
-type ViewType = 'welcome' | 'create' | 'import' | 'unlock' | 'dashboard' | 'debug' | 'account' | 'send' | 'transactions';
+type ViewType = 'welcome' | 'create' | 'import' | 'unlock' | 'dashboard' | 'debug' | 'account' | 'send' | 'receive' | 'transactions';
 
 function PopupApp() {
   const { isUnlocked, wallet, initializeWallet, settings, applyTheme } = useWalletStore();
@@ -101,22 +102,11 @@ function PopupApp() {
       case 'send':
         return <SendTransaction onBack={() => setCurrentView('dashboard')} />;
         
+      case 'receive':
+        return <Receive onBack={() => setCurrentView('dashboard')} />;
+        
       case 'transactions':
-        return (
-          <div className="h-full flex flex-col">
-            <div className="flex items-center p-4 border-b">
-              <Button 
-                type="text" 
-                icon={<ArrowLeftOutlined />} 
-                onClick={() => setCurrentView('dashboard')}
-              />
-              <h1 className="text-xl font-semibold ml-2">交易记录</h1>
-            </div>
-            <div className="flex-1 p-4 overflow-y-auto">
-              <TransactionList />
-            </div>
-          </div>
-        );
+        return <TransactionList onBack={() => setCurrentView('dashboard')} />
         
       case 'create':
         return (

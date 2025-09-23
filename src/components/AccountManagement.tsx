@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ArrowLeft, Plus, Copy, Edit, Check, MoreVertical } from 'lucide-react';
 import { useWalletStore } from '~/store/walletStore';
 import { Button, Card, Input, Modal, message } from 'antd';
@@ -9,6 +9,7 @@ import {
   PlusOutlined, 
   ArrowLeftOutlined 
 } from '@ant-design/icons';
+import { useTranslation } from '../hooks/useTranslation';
 
 interface AccountManagementProps {
   onBack: () => void;
@@ -20,8 +21,23 @@ export function AccountManagement({ onBack }: AccountManagementProps) {
   const [newAccountName, setNewAccountName] = useState('');
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [key, setKey] = useState(0); // 用于强制重新渲染
 
   const { wallet, addAccount, switchAccount } = useWalletStore();
+  const { t } = useTranslation();
+
+  // 监听语言切换事件
+  useEffect(() => {
+    const handleLanguageChange = () => {
+      // 强制重新渲染组件
+      setKey(prev => prev + 1);
+    };
+
+    window.addEventListener('languageChanged', handleLanguageChange);
+    return () => {
+      window.removeEventListener('languageChanged', handleLanguageChange);
+    };
+  }, []);
 
   const handleAddAccount = async () => {
     setIsAddingAccount(true);
@@ -30,7 +46,7 @@ export function AccountManagement({ onBack }: AccountManagementProps) {
       setIsModalOpen(false);
     } catch (error) {
       console.error('Failed to add account:', error);
-      message.error('添加账户失败');
+      message.error(t('common.error'));
     } finally {
       setIsAddingAccount(false);
     }
@@ -47,7 +63,7 @@ export function AccountManagement({ onBack }: AccountManagementProps) {
   };
 
   return (
-    <div className="h-full flex flex-col p-4">
+    <div className="h-full flex flex-col p-4" key={key}>
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center">
           <Button 
@@ -56,7 +72,7 @@ export function AccountManagement({ onBack }: AccountManagementProps) {
             onClick={onBack}
             className="flex items-center"
           />
-          <h1 className="text-xl font-semibold ml-2">账户管理</h1>
+          <h1 className="text-xl font-semibold ml-2">{t('account.title')}</h1>
         </div>
         
         <Button 
@@ -65,16 +81,16 @@ export function AccountManagement({ onBack }: AccountManagementProps) {
           onClick={() => setIsModalOpen(true)}
           size="small"
         >
-          添加账户
+          {t('account.addAccount')}
         </Button>
         
         <Modal
-          title="添加新账户"
+          title={t('account.addNewAccount')}
           open={isModalOpen}
           onCancel={() => setIsModalOpen(false)}
           footer={[
             <Button key="cancel" onClick={() => setIsModalOpen(false)}>
-              取消
+              {t('common.cancel')}
             </Button>,
             <Button 
               key="add" 
@@ -82,12 +98,12 @@ export function AccountManagement({ onBack }: AccountManagementProps) {
               onClick={handleAddAccount}
               loading={isAddingAccount}
             >
-              {isAddingAccount ? '创建中...' : '创建账户'}
+              {isAddingAccount ? t('create.creating') : t('account.createAccount')}
             </Button>
           ]}
         >
           <p className="text-sm text-gray-600 mb-4">
-            新账户将使用相同的助记词派生，确保您已安全备份助记词。
+            {t('account.addAccountDesc')}
           </p>
         </Modal>
       </div>
@@ -110,7 +126,7 @@ export function AccountManagement({ onBack }: AccountManagementProps) {
                     {editingAccount === index ? (
                       <Input
                         value={newAccountName}
-                        onChange={(e) => setNewAccountName(e.target.value)}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNewAccountName(e.target.value)}
                         onBlur={() => {
                           // 这里应该调用更新账户名的方法
                           setEditingAccount(null);
@@ -128,7 +144,7 @@ export function AccountManagement({ onBack }: AccountManagementProps) {
                           type="text"
                           icon={<EditOutlined />}
                           className="h-6 w-6"
-                          onClick={(e) => {
+                          onClick={(e: React.MouseEvent) => {
                             e.stopPropagation();
                             setEditingAccount(index);
                             setNewAccountName(account.name);
@@ -152,7 +168,7 @@ export function AccountManagement({ onBack }: AccountManagementProps) {
                         )
                       }
                       className="h-6 w-6"
-                      onClick={(e) => {
+                      onClick={(e: React.MouseEvent) => {
                         e.stopPropagation();
                         handleCopyAddress(account.address, index);
                       }}
@@ -166,7 +182,7 @@ export function AccountManagement({ onBack }: AccountManagementProps) {
 
                 {index === wallet.currentAccountIndex && (
                   <div className="text-xs bg-blue-500 text-white px-2 py-1 rounded-full">
-                    当前
+                    {t('account.current')}
                   </div>
                 )}
               </div>
@@ -177,7 +193,7 @@ export function AccountManagement({ onBack }: AccountManagementProps) {
 
       <div className="mt-6 p-4 bg-yellow-50 rounded-lg">
         <p className="text-sm text-yellow-800">
-          💡 所有账户都使用相同的助记词。如果您丢失助记词，将无法恢复任何账户。
+          {t('account.backupWarning')}
         </p>
       </div>
     </div>

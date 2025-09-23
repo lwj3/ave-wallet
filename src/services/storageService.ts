@@ -98,13 +98,23 @@ export class StorageService {
       const result = await chrome.storage.local.get([this.STORAGE_KEY_SETTINGS]);
       return result[this.STORAGE_KEY_SETTINGS] || {
         autoLock: true,
-        lockTimeout: 5 // minutes
+        lockTimeout: 5, // minutes
+        language: 'zh-CN', // 添加默认语言设置
+        theme: 'light', // 添加默认主题设置
+        currency: 'USD', // 添加默认货币设置
+        showTestnets: false, // 添加默认测试网络显示设置
+        autoLockTime: 5 // 添加默认自动锁定时间设置
       };
     } catch (error) {
       console.error('获取设置失败:', error);
       return {
         autoLock: true,
-        lockTimeout: 5
+        lockTimeout: 5,
+        language: 'zh-CN', // 添加默认语言设置
+        theme: 'light', // 添加默认主题设置
+        currency: 'USD', // 添加默认货币设置
+        showTestnets: false, // 添加默认测试网络显示设置
+        autoLockTime: 5 // 添加默认自动锁定时间设置
       };
     }
   }

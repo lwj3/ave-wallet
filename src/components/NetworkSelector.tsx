@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Network } from '../types/wallet';
 import { NetworkService, NETWORKS } from '../services/networkService';
 import { useWalletStore } from '../store/walletStore';
@@ -9,6 +9,7 @@ import {
   DownOutlined, 
   PlusOutlined 
 } from '@ant-design/icons';
+import { useTranslation } from '../hooks/useTranslation';
 
 interface NetworkSelectorProps {
   onClose?: () => void;
@@ -18,6 +19,21 @@ export function NetworkSelector({ onClose }: NetworkSelectorProps) {
   const { currentNetwork, switchNetwork } = useWalletStore();
   const [showTestnets, setShowTestnets] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [key, setKey] = useState(0); // 用于强制重新渲染
+  const { t } = useTranslation();
+
+  // 监听语言切换事件
+  useEffect(() => {
+    const handleLanguageChange = () => {
+      // 强制重新渲染组件
+      setKey(prev => prev + 1);
+    };
+
+    window.addEventListener('languageChanged', handleLanguageChange);
+    return () => {
+      window.removeEventListener('languageChanged', handleLanguageChange);
+    };
+  }, []);
 
   const mainnets = NetworkService.getMainnets();
   const testnets = NetworkService.getTestnets();
@@ -38,17 +54,17 @@ export function NetworkSelector({ onClose }: NetworkSelectorProps) {
       onClose?.();
     } catch (error) {
       console.error('Failed to switch network:', error);
-      message.error('切换网络失败');
+      message.error(t('common.error'));
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <div className="card-modern max-w-md mx-auto">
+    <div className="card-modern max-w-md mx-auto" key={key}>
       {/* 标题栏 */}
       <div className="flex items-center justify-between mb-6">
-        <h3 className="text-lg font-bold text-gray-800">选择网络</h3>
+        <h3 className="text-lg font-bold text-gray-800">{t('network.selectNetwork')}</h3>
         <button
           onClick={onClose}
           className="btn-icon text-gray-500 hover:text-gray-700"
@@ -59,7 +75,7 @@ export function NetworkSelector({ onClose }: NetworkSelectorProps) {
 
       {/* 测试网络开关 */}
       <div className="flex items-center justify-between mb-4 p-3 bg-gray-50 rounded-lg">
-        <span className="text-sm font-medium text-gray-700">显示测试网络</span>
+        <span className="text-sm font-medium text-gray-700">{t('network.showTestnets')}</span>
         <Switch
           checked={showTestnets}
           onChange={setShowTestnets}
@@ -75,6 +91,7 @@ export function NetworkSelector({ onClose }: NetworkSelectorProps) {
             isActive={network.chainId === currentNetwork.chainId}
             isLoading={isLoading}
             onClick={() => handleNetworkSwitch(network)}
+            t={t}
           />
         ))}
       </div>
@@ -82,7 +99,7 @@ export function NetworkSelector({ onClose }: NetworkSelectorProps) {
       {/* 添加自定义网络按钮 */}
       <div className="mt-4 pt-4 border-t border-gray-200">
         <button className="btn-ghost w-full text-blue-600 hover:text-blue-700">
-          <PlusOutlined className="mr-1" /> 添加自定义网络
+          <PlusOutlined className="mr-1" /> {t('network.addCustomNetwork')}
         </button>
       </div>
     </div>
@@ -94,15 +111,17 @@ interface NetworkItemProps {
   isActive: boolean;
   isLoading: boolean;
   onClick: () => void;
+  t: (key: any) => string;
 }
 
-function NetworkItem({ network, isActive, isLoading, onClick }: NetworkItemProps) {
+function NetworkItem({ network, isActive, isLoading, onClick, t }: NetworkItemProps) {
   return (
     <Button
       onClick={onClick}
       loading={isLoading}
       disabled={isLoading}
-      className={`w-full p-3 rounded-lg text-left transition-all duration-200 ${
+      size='large'
+      className={`w-full px-3 py-6 rounded-lg text-left transition-all duration-200 ${
         isActive
           ? 'bg-blue-50 border-2 border-blue-500 text-blue-700'
           : 'bg-white border border-gray-200 hover:bg-gray-50 hover:border-gray-300'
@@ -117,8 +136,8 @@ function NetworkItem({ network, isActive, isLoading, onClick }: NetworkItemProps
               }`}
             />
             <div>
-              <div className="font-medium text-gray-900">{network.name}</div>
-              <div className="text-sm text-gray-500">
+              <div className="font-sm text-gray-900">{network.name}</div>
+              <div className="text-xs text-gray-500">
                 {network.nativeCurrency.symbol} • Chain ID: {network.chainId}
               </div>
             </div>
@@ -133,7 +152,7 @@ function NetworkItem({ network, isActive, isLoading, onClick }: NetworkItemProps
         
         {network.testnet && (
           <span className="ml-2 px-2 py-1 text-xs bg-orange-100 text-orange-600 rounded-full">
-            测试网
+            {t('network.testnet')}
           </span>
         )}
       </div>
@@ -145,9 +164,24 @@ function NetworkItem({ network, isActive, isLoading, onClick }: NetworkItemProps
 export function NetworkIndicator() {
   const { currentNetwork } = useWalletStore();
   const [showSelector, setShowSelector] = useState(false);
+  const [key, setKey] = useState(0); // 用于强制重新渲染
+  const { t } = useTranslation();
+
+  // 监听语言切换事件
+  useEffect(() => {
+    const handleLanguageChange = () => {
+      // 强制重新渲染组件
+      setKey(prev => prev + 1);
+    };
+
+    window.addEventListener('languageChanged', handleLanguageChange);
+    return () => {
+      window.removeEventListener('languageChanged', handleLanguageChange);
+    };
+  }, []);
 
   return (
-    <div className="relative">
+    <div className="relative" key={key}>
       <Button
         onClick={() => setShowSelector(!showSelector)}
         className="flex items-center px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors duration-200"
@@ -186,6 +220,21 @@ export function AddNetworkDialog({ isOpen, onClose }: { isOpen: boolean; onClose
   const [form] = Form.useForm();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
+  const [key, setKey] = useState(0); // 用于强制重新渲染
+  const { t } = useTranslation();
+
+  // 监听语言切换事件
+  useEffect(() => {
+    const handleLanguageChange = () => {
+      // 强制重新渲染组件
+      setKey(prev => prev + 1);
+    };
+
+    window.addEventListener('languageChanged', handleLanguageChange);
+    return () => {
+      window.removeEventListener('languageChanged', handleLanguageChange);
+    };
+  }, []);
 
   const handleSubmit = async (values: any) => {
     setIsLoading(true);
@@ -194,7 +243,7 @@ export function AddNetworkDialog({ isOpen, onClose }: { isOpen: boolean; onClose
     try {
       const chainId = parseInt(values.chainId);
       if (isNaN(chainId) || chainId <= 0) {
-        throw new Error('无效的链 ID');
+        throw new Error(t('network.invalidChainId'));
       }
 
       const network: Network = {
@@ -212,13 +261,13 @@ export function AddNetworkDialog({ isOpen, onClose }: { isOpen: boolean; onClose
       if (NetworkService.addCustomNetwork(network)) {
         onClose();
         form.resetFields();
-        message.success('网络添加成功');
+        message.success(t('network.addSuccess'));
       } else {
-        setError('添加网络失败');
+        setError(t('network.addFailed'));
       }
     } catch (error) {
-      setError(error instanceof Error ? error.message : '添加网络失败');
-      message.error('添加网络失败');
+      setError(error instanceof Error ? error.message : t('network.addFailed'));
+      message.error(t('network.addFailed'));
     } finally {
       setIsLoading(false);
     }
@@ -228,11 +277,12 @@ export function AddNetworkDialog({ isOpen, onClose }: { isOpen: boolean; onClose
 
   return (
     <Modal
-      title="添加自定义网络"
+      title={t('network.addCustomNetwork')}
       open={isOpen}
       onCancel={onClose}
       footer={null}
       width={400}
+      key={key}
     >
       <Form
         form={form}
@@ -241,46 +291,46 @@ export function AddNetworkDialog({ isOpen, onClose }: { isOpen: boolean; onClose
       >
         <Form.Item
           name="name"
-          label="网络名称"
-          rules={[{ required: true, message: '请输入网络名称' }]}
+          label={t('network.name')}
+          rules={[{ required: true, message: t('network.name') }]}
         >
-          <Input placeholder="例如：Polygon" />
+          <Input placeholder={t('network.name')} />
         </Form.Item>
 
         <Form.Item
           name="chainId"
-          label="链 ID"
-          rules={[{ required: true, message: '请输入链 ID' }]}
+          label={t('network.chainId')}
+          rules={[{ required: true, message: t('network.chainId') }]}
         >
           <Input type="number" placeholder="例如：137" />
         </Form.Item>
 
         <Form.Item
           name="rpcUrl"
-          label="RPC URL"
-          rules={[{ required: true, message: '请输入 RPC URL' }]}
+          label={t('network.rpcUrl')}
+          rules={[{ required: true, message: t('network.rpcUrl') }]}
         >
           <Input placeholder="https://polygon-rpc.com" />
         </Form.Item>
 
         <Form.Item
           name="blockExplorerUrl"
-          label="区块浏览器 URL（可选）"
+          label={t('network.blockExplorerUrl')}
         >
           <Input placeholder="https://polygonscan.com" />
         </Form.Item>
 
         <Form.Item
           name="symbol"
-          label="货币符号"
-          rules={[{ required: true, message: '请输入货币符号' }]}
+          label={t('network.symbol')}
+          rules={[{ required: true, message: t('network.symbol') }]}
         >
           <Input placeholder="例如：MATIC" />
         </Form.Item>
 
         <Form.Item
           name="decimals"
-          label="小数位数"
+          label={t('network.decimals')}
           initialValue="18"
         >
           <Input type="number" placeholder="18" />
@@ -294,10 +344,10 @@ export function AddNetworkDialog({ isOpen, onClose }: { isOpen: boolean; onClose
 
         <div className="flex gap-3 pt-4">
           <Button onClick={onClose} disabled={isLoading} className="flex-1">
-            取消
+            {t('common.cancel')}
           </Button>
           <Button type="primary" htmlType="submit" loading={isLoading} className="flex-1">
-            {isLoading ? '添加中...' : '添加网络'}
+            {isLoading ? t('network.adding') : t('network.addNetwork')}
           </Button>
         </div>
       </Form>

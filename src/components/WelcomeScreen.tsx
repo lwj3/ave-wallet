@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Button, Card } from 'antd';
 import { LockOutlined, ImportOutlined } from '@ant-design/icons';
+import { useTranslation } from '../hooks/useTranslation';
 
 interface WelcomeScreenProps {
   onCreateWallet?: () => void;
@@ -8,8 +9,24 @@ interface WelcomeScreenProps {
 }
 
 export function WelcomeScreen({ onCreateWallet, onImportWallet }: WelcomeScreenProps) {
+  const [key, setKey] = useState(0); // 用于强制重新渲染
+  const { t } = useTranslation();
+
+  // 监听语言切换事件
+  useEffect(() => {
+    const handleLanguageChange = () => {
+      // 强制重新渲染组件
+      setKey(prev => prev + 1);
+    };
+
+    window.addEventListener('languageChanged', handleLanguageChange);
+    return () => {
+      window.removeEventListener('languageChanged', handleLanguageChange);
+    };
+  }, []);
+
   return (
-    <div className="flex flex-col items-center justify-center min-h-full p-6 gradient-primary font-sans">
+    <div className="flex flex-col items-center justify-center min-h-full p-6 gradient-primary font-sans" key={key}>
       <Card 
         className="w-full max-w-sm glass-effect fade-in border-0 shadow-xl bg-white/80 backdrop-blur-xl"
         style={{ borderRadius: '0.75rem' }}
@@ -25,7 +42,7 @@ export function WelcomeScreen({ onCreateWallet, onImportWallet }: WelcomeScreenP
             Ave Wallet
           </h1>
           <p className="text-base text-gray-600">
-            安全、简单、强大的数字钱包
+            {t('welcome.title')}
           </p>
         </div>
         
@@ -38,7 +55,7 @@ export function WelcomeScreen({ onCreateWallet, onImportWallet }: WelcomeScreenP
             style={{ borderRadius: '0.75rem' }}
           >
             <LockOutlined className="mr-2" />
-            创建新钱包
+            {t('welcome.createWallet')}
           </Button>
           
           <Button
@@ -48,14 +65,14 @@ export function WelcomeScreen({ onCreateWallet, onImportWallet }: WelcomeScreenP
             style={{ borderRadius: '0.75rem' }}
           >
             <ImportOutlined className="mr-2" />
-            导入现有钱包
+            {t('welcome.importWallet')}
           </Button>
         </div>
         
         <div className="text-center mt-6">
           <p className="text-xs text-gray-400">
-            通过创建或导入钱包，您同意我们的
-            <span className="text-blue-600 underline cursor-pointer hover:text-blue-800">服务条款</span>
+            {t('welcome.terms')}
+            <span className="text-blue-600 underline cursor-pointer hover:text-blue-800">{t('welcome.termsLink')}</span>
           </p>
         </div>
       </Card>
