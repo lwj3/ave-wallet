@@ -18,24 +18,6 @@ export function TransactionList({ onBack, limit = 10 }: TransactionListProps) {
   const [key, setKey] = useState(0); // 用于强制重新渲染
   const { t } = useTranslation();
 
-  const handleBack = () => {
-    // onBack();
-    window.dispatchEvent(new CustomEvent('backToDashboard'));
-  };
-
-  // 监听语言切换事件
-  useEffect(() => {
-    const handleLanguageChange = () => {
-      // 强制重新渲染组件
-      setKey(prev => prev + 1);
-    };
-
-    window.addEventListener('languageChanged', handleLanguageChange);
-    return () => {
-      window.removeEventListener('languageChanged', handleLanguageChange);
-    };
-  }, []);
-
   const currentAccount = wallet?.accounts[wallet.currentAccountIndex];
 
   // 格式化地址显示
@@ -126,7 +108,7 @@ export function TransactionList({ onBack, limit = 10 }: TransactionListProps) {
           <Button
             type="text"
             icon={<ArrowLeftOutlined />}
-            onClick={handleBack}
+            onClick={onBack}
           />
           <h1 className="text-xl font-semibold ml-2">{t('transactions.transactionDetails')}</h1>
         </div>
