@@ -104,23 +104,24 @@ ave-wallet/
 │   │   ├── chrome.d.ts          # Chrome扩展类型
 │   │   └── global.d.ts          # 全局类型定义
 │   ├── utils/                   # 工具函数
-│   │   └── cn.ts                # 样式合并工具
-│   ├── background.ts             # Background Script
+│   │   ├── cn.ts                # 样式合并工具
+│   │   └── i18n.ts              # 国际化
+│   ├── background.ts            # Background Script
 │   ├── popup.tsx                # Popup入口文件
 │   └── style.css                # 全局样式
-├── contents/                     # Content Scripts
+├── contents/                    # Content Scripts
 │   └── inject-provider.ts       # Web3 Provider注入
-├── assets/                       # 静态资源
+├── assets/                      # 静态资源
 │   └── icon.png                 # 插件图标
-├── static/                       # 静态文件
+├── static/                      # 静态文件
 │   └── background/              # Background脚本
 ├── doc/                         # 详细文档
-│   ├── API.md                  # API参考文档
-│   ├── DEMO_SCRIPT.md          # 演示脚本文档
-│   ├── DEPLOYMENT.md           # 部署指南
-│   ├── QUICKSTART.md           # 快速开始指南
-│   └── TESTING.md              # 测试指南
-├── package.json                  # 项目配置
+│   ├── API.md                   # API参考文档
+│   ├── DEMO_SCRIPT.md           # 演示脚本文档
+│   ├── DEPLOYMENT.md            # 部署指南
+│   ├── QUICKSTART.md            # 快速开始指南
+│   └── TESTING.md               # 测试指南
+├── package.json                 # 项目配置
 ├── tsconfig.json                # TypeScript配置
 ├── tailwind.config.js           # Tailwind配置
 ├── postcss.config.js            # PostCSS配置
