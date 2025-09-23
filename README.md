@@ -1,6 +1,6 @@
-# 🚀 Crypto Wallet - 类似MetaMask的浏览器插件
+# 🦋 Ave Wallet - Web3浏览器钱包插件
 
-一个使用现代技术栈开发的Web3加密钱包浏览器插件。
+一个使用现代技术栈开发的安全、易用的Web3加密钱包浏览器插件。
 
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
 ![Version](https://img.shields.io/badge/version-1.0.0-green.svg)
@@ -31,12 +31,12 @@
 - ✅ **完整的钱包管理** - 创建、导入、备份钱包
 - ✅ **多账户支持** - HD钱包账户管理
 - ✅ **安全存储** - AES加密的本地存储
-- ✅ **交易功能** - 发送、接收以太坊和代币
-- ✅ **Gas费估算** - 智能gas费用计算
+- ✅ **账户切换** - 轻松在多个账户间切换
 - ✅ **网络切换** - 支持多个以太坊网络
+- ✅ **地址管理** - 便捷查看和复制钱包地址
 
 ### Web3集成
-- ✅ **MetaMask兼容** - 完全兼容MetaMask API
+- ✅ **EIP-1193标准** - 符合以太坊Provider标准
 - ✅ **DApp连接** - 与去中心化应用无缝交互
 - ✅ **Provider注入** - 标准的Web3 Provider
 - ✅ **消息签名** - 支持个人签名和类型化数据签名
@@ -45,9 +45,9 @@
 ### 用户体验
 - ✅ **现代化UI** - 基于shadcn/ui的精美界面
 - ✅ **响应式设计** - 适配不同屏幕尺寸
-- ✅ **暗色主题** - 支持明暗主题切换
-- ✅ **多语言支持** - 国际化界面
-- ✅ **无障碍设计** - 遵循WCAG标准
+- ✅ **玻璃态效果** - 现代化的视觉设计
+- ✅ **流畅动画** - 优雅的过渡动画效果
+- ✅ **直观操作** - 简单易懂的用户流程
 
 ## 🛠️ 技术栈
 
@@ -60,15 +60,14 @@
 - **[TailwindCSS](https://tailwindcss.com/)** `v4.1.13` - 实用主义CSS框架
 - **[shadcn/ui](https://ui.shadcn.com/)** - 高质量React组件库
 - **[Lucide React](https://lucide.dev/)** - 图标库
-- **[Class Variance Authority](https://cva.style/)** - 组件变体管理
+- **[Glass UI](https://ui.glass/)** - 玻璃态效果组件
 
 ### 区块链和加密
 - **[OKX JS Wallet SDK](https://github.com/okx/js-wallet-sdk)** - 专业的钱包SDK
-- **[ethers.js](https://ethers.org/)** `v6.15.0` - 以太坊JavaScript库
 - **[crypto-js](https://cryptojs.gitbook.io/)** - 加密库
 
 ### 状态管理
-- **[Zustand](https://zustand-demo.pmnd.rs/)** `v4.5.2` - 轻量级状态管理
+- **[React State](https://react.dev/)** - 基于React的状态管理
 
 ### 开发工具
 - **[PostCSS](https://postcss.org/)** - CSS处理工具
@@ -77,7 +76,7 @@
 ## 📁 项目结构
 
 ```
-crypto-wallet/
+ave-wallet/
 ├── src/                          # 源代码目录
 │   ├── components/               # React组件
 │   │   ├── ui/                  # 基础UI组件
@@ -94,24 +93,32 @@ crypto-wallet/
 │   │   ├── WalletDashboard.tsx  # 钱包主界面
 │   │   ├── SendTransaction.tsx  # 发送交易
 │   │   ├── Receive.tsx          # 接收界面
-│   │   └── AccountManagement.tsx # 账户管理
+│   │   ├── AccountManagement.tsx # 账户管理
+│   │   ├── NetworkSelector.tsx  # 网络选择器
+│   │   ├── TransactionList.tsx  # 交易列表
+│   │   └── WalletDebugger.tsx   # 调试工具
 │   ├── services/                # 服务层
 │   │   ├── walletService.ts     # 钱包服务
-│   │   └── storageService.ts    # 存储服务
+│   │   ├── storageService.ts    # 存储服务
+│   │   ├── networkService.ts    # 网络服务
+│   │   └── rpcService.ts        # RPC服务
 │   ├── store/                   # 状态管理
 │   │   └── walletStore.ts       # 钱包状态
 │   ├── types/                   # 类型定义
 │   │   ├── wallet.ts            # 钱包类型
-│   │   └── chrome.d.ts          # Chrome扩展类型
+│   │   ├── chrome.d.ts          # Chrome扩展类型
+│   │   └── global.d.ts          # 全局类型定义
 │   ├── utils/                   # 工具函数
 │   │   └── cn.ts                # 样式合并工具
+│   ├── background.ts             # Background Script
+│   ├── popup.tsx                # Popup入口文件
 │   └── style.css                # 全局样式
 ├── contents/                     # Content Scripts
 │   └── inject-provider.ts       # Web3 Provider注入
 ├── assets/                       # 静态资源
 │   └── icon.png                 # 插件图标
-├── background.ts                 # Background Script
-├── popup.tsx                     # Popup入口文件
+├── static/                       # 静态文件
+│   └── background/              # Background脚本
 ├── package.json                  # 项目配置
 ├── tsconfig.json                # TypeScript配置
 ├── tailwind.config.js           # TailwindCSS配置
@@ -123,23 +130,27 @@ crypto-wallet/
 
 ### 环境要求
 - **Node.js** >= 18.0.0
-- **npm** >= 9.0.0
+- **npm** >= 9.0.0 或 **yarn** >= 1.22.0
 - **Chrome浏览器** >= 88
 
 ### 安装依赖
 ```bash
 # 克隆项目
 git clone <repository-url>
-cd crypto-wallet
+cd ave-wallet
 
 # 安装依赖
 npm install
+# 或使用 yarn
+# yarn install
 ```
 
 ### 开发模式
 ```bash
 # 启动开发服务器
 npm run dev
+# 或使用 yarn
+# yarn dev
 ```
 
 ### 在Chrome中加载扩展
@@ -147,15 +158,19 @@ npm run dev
 2. 访问 `chrome://extensions/`
 3. 启用 "开发者模式"
 4. 点击 "加载已解压的扩展程序"
-5. 选择项目的 `build/chrome-mv3` 目录
+5. 选择项目的 `build/chrome-mv3-dev` 目录
 
 ### 构建生产版本
 ```bash
 # 构建项目
 npm run build
+# 或使用 yarn
+# yarn build
 
 # 打包扩展
 npm run package
+# 或使用 yarn
+# yarn package
 ```
 
 ## 💻 开发指南
@@ -167,18 +182,21 @@ npm run package
    - Tailwind CSS IntelliSense
    - ES7+ React/Redux/React-Native snippets
    - Prettier - Code formatter
+   - ESLint
 
 ### 代码规范
 - 使用TypeScript进行类型检查
 - 遵循ESLint和Prettier配置
 - 组件使用函数式组件和Hooks
 - 使用semantic commit messages
+- 遵循React最佳实践
 
 ### 添加新功能
 1. 在 `src/components/` 中创建新组件
 2. 在 `src/services/` 中添加业务逻辑
 3. 更新 `src/store/` 中的状态管理
 4. 添加必要的类型定义到 `src/types/`
+5. 更新相关文档
 
 ## 🔧 配置说明
 
@@ -207,7 +225,9 @@ Plasmo会自动处理大部分配置，但你可以在 `package.json` 中自定�
   "scripts": {
     "dev": "plasmo dev",
     "build": "plasmo build",
-    "package": "plasmo package"
+    "package": "plasmo package",
+    "test": "jest",
+    "lint": "eslint src --ext .ts,.tsx"
   }
 }
 ```
@@ -234,24 +254,28 @@ Plasmo会自动处理大部分配置，但你可以在 `package.json` 中自定�
 - **导入钱包**: 使用助记词恢复现有钱包
 - **账户管理**: 支持创建和管理多个账户
 - **备份提醒**: 引导用户安全备份助记词
+- **钱包锁定**: 自动锁定保护隐私
 
 ### 交易功能
 - **发送交易**: 支持ETH和ERC-20代币转账
 - **Gas费估算**: 智能计算最优gas价格
 - **交易历史**: 完整的交易记录和状态追踪
 - **交易确认**: 详细的交易信息展示
+- **地址簿**: 保存常用收款地址
 
 ### 网络管理
 - **多网络支持**: 以太坊主网、测试网等
 - **自定义网络**: 添加自定义RPC网络
 - **网络切换**: 快速切换不同网络
 - **网络状态**: 实时显示网络连接状态
+- **网络配置**: 管理RPC节点设置
 
 ### 安全功能
 - **密码保护**: 钱包解锁需要密码验证
 - **自动锁定**: 设置自动锁定时间
 - **助记词加密**: 使用AES加密存储敏感数据
 - **交易签名**: 安全的交易签名流程
+- **私钥保护**: 私钥永不离开本地环境
 
 ## 🔒 安全特性
 
@@ -260,18 +284,21 @@ Plasmo会自动处理大部分配置，但你可以在 `package.json` 中自定�
 - **AES加密**: 使用AES-256加密算法保护私钥
 - **密码策略**: 强制使用强密码
 - **会话管理**: 自动过期和锁定机制
+- **数据隔离**: 敏感数据与页面环境隔离
 
 ### 私钥安全
 - **HD钱包**: 使用BIP44标准派生账户
 - **助记词备份**: 12位助记词备份和恢复
 - **私钥隔离**: 私钥永不离开本地环境
 - **签名隔离**: 交易签名在沙盒环境中进行
+- **加密存储**: 所有敏感数据加密保存
 
 ### 代码安全
 - **内容安全策略**: 严格的CSP配置
 - **输入验证**: 所有用户输入都经过验证
 - **依赖扫描**: 定期扫描依赖项安全漏洞
 - **代码审计**: 定期进行代码安全审计
+- **权限控制**: 最小化扩展权限需求
 
 ## 🌐 Web3集成
 
@@ -309,6 +336,7 @@ await window.ethereum.request({
 - `eth_signTypedData_v4` - 类型化数据签名
 - `wallet_switchEthereumChain` - 切换网络
 - `wallet_addEthereumChain` - 添加网络
+- `eth_getBalance` - 获取账户余额
 
 ### 事件系统
 ```javascript
@@ -320,6 +348,11 @@ window.ethereum.on('accountsChanged', (accounts) => {
 // 监听网络变化
 window.ethereum.on('chainChanged', (chainId) => {
   console.log('网络已切换:', chainId);
+});
+
+// 监听连接状态
+window.ethereum.on('connect', (connectInfo) => {
+  console.log('已连接到网络:', connectInfo);
 });
 ```
 
@@ -379,7 +412,7 @@ class StorageService {
 ```
 
 ### WalletStore
-Zustand状态管理store：
+React状态管理store：
 
 ```typescript
 interface WalletStore {
@@ -405,12 +438,18 @@ interface WalletStore {
 ```bash
 # 运行所有测试
 npm test
+# 或使用 yarn
+# yarn test
 
 # 运行测试并生成覆盖率报告
 npm run test:coverage
+# 或使用 yarn
+# yarn test:coverage
 
 # 监视模式运行测试
 npm run test:watch
+# 或使用 yarn
+# yarn test:watch
 ```
 
 ### 测试结构
@@ -453,7 +492,7 @@ tests/
 openssl genrsa -out key.pem 2048
 
 # 打包扩展
-chrome --pack-extension=./build/chrome-mv3 --pack-extension-key=key.pem
+chrome --pack-extension=./build/chrome-mv3-prod --pack-extension-key=key.pem
 ```
 
 ## 🤝 贡献指南
@@ -470,6 +509,7 @@ chrome --pack-extension=./build/chrome-mv3 --pack-extension-key=key.pem
 - 添加必要的测试
 - 更新相关文档
 - 确保所有测试通过
+- 遵循提交规范
 
 ### 问题报告
 使用GitHub Issues报告问题，请包含：
@@ -477,6 +517,7 @@ chrome --pack-extension=./build/chrome-mv3 --pack-extension-key=key.pem
 - 复现步骤
 - 期望行为
 - 环境信息
+- 错误日志
 
 ## 📄 变更日志
 
@@ -484,7 +525,7 @@ chrome --pack-extension=./build/chrome-mv3 --pack-extension-key=key.pem
 - ✨ 初始版本发布
 - ✨ 完整的钱包功能
 - ✨ Web3 Provider集成
-- ✨ MetaMask API兼容
+- ✨ EIP-1193标准兼容
 - ✨ 现代化UI设计
 
 ## 🙏 致谢
@@ -494,24 +535,5 @@ chrome --pack-extension=./build/chrome-mv3 --pack-extension-key=key.pem
 - [shadcn/ui](https://ui.shadcn.com/) - 优雅的React组件
 - [TailwindCSS](https://tailwindcss.com/) - 实用的CSS框架
 - [OKX JS Wallet SDK](https://github.com/okx/js-wallet-sdk) - 专业的钱包SDK
-- [ethers.js](https://ethers.org/) - 以太坊JavaScript库
+- [crypto-js](https://github.com/brix/crypto-js) - JavaScript加密库
 
-## 📞 联系我们
-
-- **GitHub Issues**: [项目Issues页面]
-- **Email**: [your-email@example.com]
-- **Discord**: [Discord社区链接]
-
-## 📝 开源协议
-
-本项目基于 [MIT License](LICENSE) 开源协议。
-
----
-
-<p align="center">
-  <strong>⭐ 如果这个项目对你有帮助，请给我们一个Star！</strong>
-</p>
-
-<p align="center">
-  Made with ❤️ by the Crypto Wallet Team
-</p>
